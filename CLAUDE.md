@@ -85,10 +85,23 @@ GitLab project id 16 (`divernick/brother-embroidery`, https://gitlab.longofam.ne
   modules import cleanly against real HA (see above), but their actual runtime
   behavior (the unique_id/abort flow, the live update loop) is unverified by
   automated tests - flagging this honestly rather than pretending otherwise.
-- **Genuinely unverified against real hardware:** the config flow has never been run
-  against an actual machine from inside a real Home Assistant instance; whether the
-  second (combo) machine speaks this same protocol at all; anything about the
-  `status` code enum beyond `30`.
+- **First real-hardware test (2026-11-28) found and fixed a real bug:** adding
+  Phoebe through the Marketplace-installed integration failed with "Couldn't reach
+  the machine at that address, or it didn't respond the way this integration
+  expects" (the `cannot_connect` string). The machine itself was reachable (`curl -k`
+  to `/info` from a Mac on the same LAN worked fine) - the bug was Home Assistant's
+  default aiohttp cipher list, not the device or the network. Reproduced directly
+  with a standalone aiohttp script using `homeassistant.util.ssl.client_context_no_verify`:
+  `PYTHON_DEFAULT` cipher list → `ClientConnectorSSLError: [SSL: TLS_ALERT_HANDSHAKE_FAILURE]`;
+  `SSLCipherList.INTERMEDIATE` → works. See `docs/api-reference.md` for the TLS
+  details (2048-bit RSA cert, SHA-1 signature, static-RSA cipher suite - an old
+  embedded httpd Python's default cipher list excludes). **Fixed** by passing
+  `ssl_cipher=SSLCipherList.INTERMEDIATE` to `aiohttp_client.async_get_clientsession()`
+  in both `__init__.py` and `config_flow.py`. All 10 existing `models.py` tests still
+  pass and all 8 modules still import cleanly against real HA; not yet re-tested
+  against the actual machine through the Marketplace UI (that's Nick's next step).
+- **Still genuinely unverified:** whether the second (combo) machine speaks this same
+  protocol at all; anything about the `status` code enum beyond `30`.
 
 ## Open items
 

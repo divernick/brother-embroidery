@@ -13,6 +13,7 @@ from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import CONF_HOST, CONF_VERIFY_SSL, Platform
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import aiohttp_client
+from homeassistant.util.ssl import SSLCipherList
 
 from .api import BrotherEmbroideryApiClient
 from .const import DOMAIN
@@ -24,7 +25,9 @@ PLATFORMS: list[Platform] = [Platform.SENSOR, Platform.BINARY_SENSOR, Platform.C
 async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     """Set up one Brother embroidery/sewing machine from a config entry."""
     session = aiohttp_client.async_get_clientsession(
-        hass, verify_ssl=entry.data.get(CONF_VERIFY_SSL, False)
+        hass,
+        verify_ssl=entry.data.get(CONF_VERIFY_SSL, False),
+        ssl_cipher=SSLCipherList.INTERMEDIATE,
     )
     client = BrotherEmbroideryApiClient(session, entry.data[CONF_HOST])
     coordinator = BrotherEmbroideryCoordinator(hass, client, entry)

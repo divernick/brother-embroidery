@@ -11,6 +11,7 @@ from homeassistant.config_entries import ConfigFlow, ConfigFlowResult
 from homeassistant.const import CONF_HOST, CONF_VERIFY_SSL
 from homeassistant.helpers import aiohttp_client
 from homeassistant.helpers.selector import BooleanSelector
+from homeassistant.util.ssl import SSLCipherList
 
 from .api import BrotherEmbroideryApiClient, BrotherEmbroideryApiError
 from .const import DOMAIN
@@ -43,7 +44,9 @@ class BrotherEmbroideryConfigFlow(ConfigFlow, domain=DOMAIN):
 
         if user_input is not None:
             session = aiohttp_client.async_get_clientsession(
-                self.hass, verify_ssl=user_input[CONF_VERIFY_SSL]
+                self.hass,
+                verify_ssl=user_input[CONF_VERIFY_SSL],
+                ssl_cipher=SSLCipherList.INTERMEDIATE,
             )
             client = BrotherEmbroideryApiClient(session, user_input[CONF_HOST])
             try:

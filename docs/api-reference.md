@@ -18,6 +18,22 @@ Every request below was sent and answered with **no `Authorization` header, no
 cookie, no token** - just a self-signed TLS cert, hence `verify_ssl` defaults to off
 in the config flow.
 
+**TLS cipher quirk (found 2026-11-28, against real hardware):** the embedded
+server's TLS 1.2 handshake only works with Home Assistant's `intermediate` cipher
+list (`homeassistant.util.ssl.SSLCipherList.INTERMEDIATE`), not the Python/aiohttp
+default. With the default cipher list, `aiohttp` fails with
+`ClientConnectorSSLError: [SSL: TLS_ALERT_HANDSHAKE_FAILURE]` even with
+`verify_ssl=False` - disabling certificate verification doesn't touch cipher
+negotiation, and the machine's cert (2048-bit RSA, `sha1WithRSAEncryption`
+signature, issued with a `Not After` of 2049) points at an old embedded httpd that
+likely only offers legacy, non-ECDHE cipher suites Python's default list excludes.
+Confirmed via a direct `openssl s_client` handshake (TLSv1.2,
+`AES256-GCM-SHA384` - a static-RSA suite, no forward secrecy) and reproduced/fixed
+with a standalone aiohttp script before patching the integration. Both
+`__init__.py` and `config_flow.py` now pass `ssl_cipher=SSLCipherList.INTERMEDIATE`
+to `aiohttp_client.async_get_clientsession()`. `insecure` also works but is broader
+than needed; `modern` does not work (ECDHE-only, which this device doesn't offer).
+
 ### Discovery (not implemented yet - see "What's not built yet" below)
 
 My Stitch Monitor finds machines with a plain **SNMP** broadcast, not anything
