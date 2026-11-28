@@ -77,10 +77,12 @@ possibly a live feed. Not explored or used by this integration yet.
   "status": 13 }
 ```
 
-Two values confirmed so far: `30` while a job captured this API, and **`13` while
-the machine is powered on with no design loaded** (found 2026-11-28, see the
-`/embstatus` 503 behavior below) - labeled `"idle"` in `STATUS_CODES`, inferred from
-context rather than Brother documentation.
+Two values seen in this state so far: `30` while a job captured this API, and
+**`13` while the machine is powered on with no design loaded** (found 2026-11-28,
+see the `/embstatus` 503 behavior below) - labeled `"connected"` in
+`STATUS_CODES`, per the full table decompiled from Brother's own app (see "What's
+not built yet" below); the full known table has several more values this
+field can take.
 
 ### `GET /embstatus` - live job progress (polled every 10s)
 
@@ -93,8 +95,8 @@ context rather than Brother documentation.
 - `currentstitch` drives `sensor.*_current_stitch`, `sensor.*_progress_percent`, and
   `binary_sensor.*_running`.
 - `status` drives `sensor.*_status` via the `STATUS_CODES` map in `const.py`,
-  falling back to `/status.status` when no job is loaded (see below); codes `30`
-  ("stitching") and `13` ("idle") are known so far.
+  falling back to `/status.status` when no job is loaded (see below); the full
+  code table is known - see "What's not built yet" below.
 - `currenttime` is treated as elapsed minutes (best guess, used for
   `sensor.*_time_remaining` alongside `embinfo.totaltime`); not confirmed against the
   app's own UI.
@@ -143,19 +145,29 @@ everything, with no authentication required.
 
 ## What's not built yet
 
-- **The `status` code enum - partially filled in (2026-11-28).** Four codes
-  confirmed so far: `30` "stitching", `13` "idle" (no design loaded, inferred from
-  context), and - confirmed directly against Brother's own My Stitch Monitor app on
-  a real thread break - `62` "broken thread" and `12` "ready" (design still loaded,
-  paused, waiting for the operator to press start again; distinct from `13`'s "no
-  design at all"). Still unknown: bobbin-out, color-change-wait, a "finished"
-  code, and `11`, seen once on Evie while idle with no job loaded (likely that
-  model's equivalent of `13`, but not yet confirmed against its own app the way
-  `12`/`62` were, so it's deliberately left out of `STATUS_CODES` rather than
-  guessed in). **If you hit a new one:** check `sensor.*_status`'s state at that
-  moment (it'll show `Unknown (code N)` for anything not yet in `STATUS_CODES`),
-  check what Brother's own app calls it if you can, and open an issue - that's how
-  this dict grows.
+- **The `status` code enum - now fully known (2026-11-28), via decompiling
+  Brother's own app.** Rather than waiting for every status to happen naturally,
+  the full code table was read directly out of My Stitch Monitor's Android package
+  (`com.brother.ph.brmystitchmonitor`, v2.1.5/34): pulled off a device with `adb`
+  (`adb shell pm path <package>` then `adb pull`) and decompiled with `jadx`. The
+  logic lives in `com.brother.ph.monitor.common.CommonUtilKt.getStatusModeWithStatus(int)`
+  - a nested switch mapping each code to a `SewingStatusMode` enum, each naming an
+  Android string resource. This is the literal vendor algorithm, not an inference,
+  and it's now exactly what `STATUS_CODES` in `const.py` contains:
+  `10`/`11`/`12` "ready", `13` "connected" (the switch's *default* case - not an
+  explicit code at all, and the reason this integration's earlier "idle" guess for
+  `13` was wrong), `30` "stitching" ("Embroidering" in the app), `40` "waiting for
+  thread change" (almost certainly the color-change pause), `41`/`42` "paused",
+  `50` "finished", `60`/`61`/`62` "broken thread", `70`/`99` "machine error", `98`
+  "settings screen" (the machine's own panel is in its menu, not sewing).
+  `12`/`62` were also cross-checked live against the app during a real thread
+  break on Phoebe; `11`/`13` were each seen once and matched the table; the rest
+  (`10`/`40`/`41`/`42`/`50`/`60`/`61`/`70`/`98`/`99`) come from the table only, not
+  yet seen on real hardware - still not a guess, since it's read from the vendor's
+  own shipped code, but worth knowing the provenance differs. A future app or
+  firmware update could change this table. **If a code here ever doesn't match
+  what the machine or app actually shows, trust the real device and open an
+  issue** - that's still how this dict gets corrected.
 - **SNMP auto-discovery.** The config flow is manual-IP-entry only for now. Adding a
   discovery step that broadcasts the SNMP query above and lists found machines is a
   planned follow-up, not blocking current use.

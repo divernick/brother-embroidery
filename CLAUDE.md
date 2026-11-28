@@ -152,8 +152,21 @@ GitLab project id 16 (`divernick/brother-embroidery`, https://gitlab.longofam.ne
   automate on. `v0.2.0` stays unreleased for now at Nick's request - he wanted a
   real captured status code in the release notes before cutting it, and now there
   are two.
-- **Still genuinely unverified:** any `status` code beyond `11`/`12`/`13`/`30`/`62`
-  (bobbin-out, color-change-wait, a "finished" code, etc.).
+- **The full `status` code enum obtained by decompiling Brother's own app
+  (2026-11-28).** Nick's idea: Claude Desktop suggested the Android app's code
+  almost certainly has a code-to-text lookup table bundled in it, since the app has
+  to turn each code into a message somehow. Confirmed: pulled the My Stitch
+  Monitor APK off the Office tablet with `adb` (`adb shell pm path
+  com.brother.ph.brmystitchmonitor`, then `adb pull`; required getting the tablet
+  out of Kiosk Satellite's lock first - the "5 or 7 fast taps" exit gesture worked)
+  and decompiled it with `jadx` (`brew install jadx`). Found the exact mapping in
+  `com.brother.ph.monitor.common.CommonUtilKt.getStatusModeWithStatus(int)` - see
+  `docs/api-reference.md` and the `STATUS_CODES` comment in `const.py` for the full
+  table and what's cross-checked live (`12`/`62`) versus read from the decompiled
+  table only (everything else). This also means the earlier "idle" guess for `13`
+  was wrong - it's really the switch's default case, labeled "connected" in the
+  app's own strings, not an explicit code. No further status-code archaeology is
+  needed unless a future app/firmware update changes the table.
 
 ## Open items
 

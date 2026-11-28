@@ -44,9 +44,9 @@ follow-up, see `CLAUDE.md`.)
 
 ## Status
 
-Confirmed working end-to-end against real hardware (a Brother PR1055X), including a
-real job started from scratch through Home Assistant's Marketplace. The biggest open
-gap is the Brother `status` code enum - only `30` ("stitching") and `13` ("idle",
-no design loaded) have been observed; anything else (a thread break, wiper error,
-bobbin-out, etc.) currently just shows as `Unknown (code N)`. See
-`docs/api-reference.md` for how to help fill that in if you hit one.
+Confirmed working end-to-end against real hardware - a Brother PR1055X ("Phoebe")
+and a second, different combo sewing/embroidery model ("Evie") - including a real
+job started from scratch through Home Assistant's Marketplace, and a real thread
+break handled correctly. The `status` code enum is fully known, read directly out
+of Brother's own My Stitch Monitor Android app rather than guessed at; see
+`docs/api-reference.md` for the full table and how it was obtained.

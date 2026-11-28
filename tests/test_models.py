@@ -65,10 +65,22 @@ def test_status_text_ready_and_broken_thread():
     assert status_text(12) == "ready"
 
 
+def test_status_text_codes_from_decompiled_app():
+    # The full table from decompiling My Stitch Monitor's own status-code switch
+    # (CommonUtilKt.getStatusModeWithStatus) - see the STATUS_CODES comment in
+    # const.py. Not all of these have been seen on real hardware yet, but they are
+    # not a guess either - they're read straight from the vendor's own code.
+    assert status_text(40) == "waiting for thread change"
+    assert status_text(50) == "finished"
+    assert status_text(98) == "settings screen"
+    assert status_text(70) == "machine error"
+    assert status_text(99) == "machine error"
+
+
 def test_status_text_unknown_code_falls_back_to_numeric():
-    # The real gap this integration flags: no code besides 30 is known yet, e.g. a
-    # thread break or wiper error. This must never silently look like "stitching".
-    assert status_text(99) == "Unknown (code 99)"
+    # A code genuinely absent from the decompiled table (not just one we haven't
+    # personally observed yet) must never silently look like a known state.
+    assert status_text(12345) == "Unknown (code 12345)"
 
 
 def test_status_text_none_when_no_code():
@@ -82,10 +94,12 @@ def test_status_code_prefers_job_status_over_machine_status(info_fixture, status
 
 def test_status_code_falls_back_to_machine_status_when_idle(info_fixture, status_idle_fixture):
     # No design loaded: /embstatus was a 503, so embstatus is {}. The sensor should
-    # still show the machine-level status (13, "idle") instead of going blank.
+    # still show the machine-level status (13, "connected") instead of going blank.
+    # "connected" per the decompiled app table, not "idle" - this integration's own
+    # earlier guess before that table was known.
     idle = BrotherEmbroideryData(info=info_fixture, status=status_idle_fixture, embstatus={})
     assert idle.status_code == 13
-    assert status_text(idle.status_code) == "idle"
+    assert status_text(idle.status_code) == "connected"
 
 
 def test_should_refetch_embinfo_first_fetch_always_true():

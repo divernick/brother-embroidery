@@ -54,8 +54,8 @@ class BrotherEmbroideryData:
 
         /embstatus.status (job-level, e.g. 30 "stitching") takes priority; when no
         design is loaded /embstatus is empty, so this falls back to /status.status
-        (machine-level, e.g. 13 "idle") so the sensor doesn't just go blank between
-        jobs.
+        (machine-level, e.g. 13 "connected") so the sensor doesn't just go blank
+        between jobs.
         """
         code = self.embstatus.get("status")
         if code is None:
