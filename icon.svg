@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+  <!-- base platform -->
+  <rect x="30" y="176" width="196" height="24" rx="8" fill="#37474F"/>
+  <!-- pillar -->
+  <rect x="54" y="70" width="34" height="108" rx="12" fill="#37474F"/>
+  <!-- arm -->
+  <rect x="54" y="56" width="150" height="30" rx="15" fill="#37474F"/>
+  <!-- head / needle housing -->
+  <rect x="180" y="56" width="30" height="74" rx="14" fill="#37474F"/>
+  <!-- thread from spool to needle -->
+  <path d="M 71 40 C 120 60, 150 68, 195 108" stroke="#E8604C" stroke-width="3" fill="none" stroke-linecap="round"/>
+  <!-- spool -->
+  <circle cx="71" cy="55" r="18" fill="#FDF3E3" stroke="#37474F" stroke-width="4"/>
+  <line x1="56" y1="49" x2="86" y2="49" stroke="#E8604C" stroke-width="3" stroke-linecap="round"/>
+  <line x1="56" y1="55" x2="86" y2="55" stroke="#E8604C" stroke-width="3" stroke-linecap="round"/>
+  <line x1="56" y1="61" x2="86" y2="61" stroke="#E8604C" stroke-width="3" stroke-linecap="round"/>
+  <!-- embroidery hoop -->
+  <circle cx="195" cy="176" r="36" fill="none" stroke="#C9A227" stroke-width="12"/>
+  <circle cx="195" cy="176" r="24" fill="#FDF3E3"/>
+  <!-- needle, piercing into the hoop -->
+  <rect x="192" y="116" width="6" height="64" rx="3" fill="#E8604C"/>
+</svg>
