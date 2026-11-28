@@ -167,6 +167,12 @@ GitLab project id 16 (`divernick/brother-embroidery`, https://gitlab.longofam.ne
   was wrong - it's really the switch's default case, labeled "connected" in the
   app's own strings, not an explicit code. No further status-code archaeology is
   needed unless a future app/firmware update changes the table.
+  **Live-confirmed on HA itself the same day:** Nick forced the Marketplace update
+  (bypassing the usual Release-detection gap, see below) and restarted HA, then let
+  Phoebe hit a real second broken thread - `sensor.phoebe_2` correctly read "broken
+  thread"; after he canceled the stitch, it correctly switched to "connected" (the
+  corrected label replacing the old wrong "idle" guess). Both the cross-checked and
+  the decompiled-only labels are now validated live, not just in theory.
 
 ## Open items
 
