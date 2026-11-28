@@ -124,12 +124,36 @@ GitLab project id 16 (`divernick/brother-embroidery`, https://gitlab.longofam.ne
   `14406`, `sensor.phoebe_7` (Total colors) `5`, `binary_sensor.phoebe` (Running)
   `on`. Both real-hardware bugs (TLS cipher, idle-state 503s) and the entity-naming
   bug are fully resolved. Tagged as release `v0.2.0`.
-- **Still genuinely unverified:** whether the second (combo) machine speaks this
-  same protocol at all (attempted 2026-11-28, got the same generic
-  "cannot_connect" error Phoebe originally had - parked until Phoebe's run finishes,
-  could be the same TLS cipher issue on an older/different embedded httpd, or
-  something else entirely); any `status` code beyond `13`/`30` (a thread break,
-  wiper error, bobbin-out, etc.).
+- **Second machine ("Evie") confirmed compatible (2026-11-28):** added successfully
+  after Nick woke it up - it was asleep/in a power-saving mode, which is why the
+  config flow failed with the same generic "cannot_connect" error as Phoebe's
+  original TLS bug (a sleeping machine doesn't answer `/info` at all; this wasn't
+  the TLS cipher issue or a protocol difference). Confirms the integration is
+  genuinely generic, not hardcoded to the PR1055X: Evie reports `model: 62` (vs.
+  Phoebe's `52`), a real different model, and all entities (current stitch, hoop
+  width/height, progress, design image, etc.) came up correctly named under its own
+  device, area "Sewing Studio". **New prerequisite for the config flow, worth
+  documenting for others:** the machine must be awake, not just powered on - check
+  this before assuming a `cannot_connect` is a bug.
+- **Two more status codes confirmed, directly against Brother's own app
+  (2026-11-28):** Nick had a real thread break on Phoebe mid-job and watched My
+  Stitch Monitor and this integration's dashboard side by side as he worked through
+  it. The app showed "Broken Thread" while `sensor.phoebe_2` read `Unknown (code
+  62)`; once he cleared the jam (but before pressing start again) the app showed
+  "Ready" and the code was `12`. Added both to `STATUS_CODES` (`62`: "broken
+  thread", `12`: "ready" - a paused-with-design-loaded state, distinct from `13`'s
+  "idle, no design at all"). Also saw `11` on Evie the whole time it sat idle with
+  no job loaded - likely that model's version of `13`, but left out of
+  `STATUS_CODES` since it wasn't cross-checked against the app the way `12`/`62`
+  were; never guess one in. No code change was needed to *handle* the break
+  correctly - `binary_sensor.phoebe` (Running) already went `off` exactly as
+  designed the moment the stitch count stopped advancing, regardless of the status
+  code, which is the whole reason that entity (not the status text) is the one to
+  automate on. `v0.2.0` stays unreleased for now at Nick's request - he wanted a
+  real captured status code in the release notes before cutting it, and now there
+  are two.
+- **Still genuinely unverified:** any `status` code beyond `11`/`12`/`13`/`30`/`62`
+  (bobbin-out, color-change-wait, a "finished" code, etc.).
 
 ## Open items
 
@@ -143,10 +167,8 @@ GitLab project id 16 (`divernick/brother-embroidery`, https://gitlab.longofam.ne
    this integration's real entity_ids (`sensor.phoebe` etc. - see above), update the
    four stale references in `config/dashboards/sewing-studio.json`, delete that YAML
    package, and update that repo's `CLAUDE.md` item 43 to point here instead.
-3. Test against the second (combo sewing/embroidery) machine - attempted 2026-11-28,
-   failed with the same generic "cannot_connect" error Phoebe originally had before
-   the TLS fix; parked until Phoebe's current job finishes. Update this repo's
-   README/docs with the result either way.
+3. ~~Test against the second (combo sewing/embroidery) machine~~ Done 2026-11-28 -
+   confirmed working ("Evie", model 62). See "Build/test quirks" above.
 4. SNMP auto-discovery fast-follow, now that the manual-entry flow is confirmed
    working for real.
 5. `pytest-homeassistant-custom-component`-based tests for config_flow.py/

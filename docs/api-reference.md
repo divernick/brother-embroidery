@@ -143,17 +143,22 @@ everything, with no authentication required.
 
 ## What's not built yet
 
-- **The `status` code enum.** Every capture session so far happened to be a clean,
-  uninterrupted stitch run, so `30` ("stitching") is the only code ever observed.
-  Brother's own app is known to distinguish a broken thread from a wiper error from
-  other stops, meaning a richer enum (or a separate field) exists and just hasn't
-  been exercised. **If you hit a real stop/error:** check `sensor.*_status`'s state
-  at that moment (it'll show `Unknown (code N)` for anything not yet in
-  `STATUS_CODES`) and open an issue with the code and what actually happened - that's
-  how this dict grows.
+- **The `status` code enum - partially filled in (2026-11-28).** Four codes
+  confirmed so far: `30` "stitching", `13` "idle" (no design loaded, inferred from
+  context), and - confirmed directly against Brother's own My Stitch Monitor app on
+  a real thread break - `62` "broken thread" and `12` "ready" (design still loaded,
+  paused, waiting for the operator to press start again; distinct from `13`'s "no
+  design at all"). Still unknown: bobbin-out, color-change-wait, a "finished"
+  code, and `11`, seen once on Evie while idle with no job loaded (likely that
+  model's equivalent of `13`, but not yet confirmed against its own app the way
+  `12`/`62` were, so it's deliberately left out of `STATUS_CODES` rather than
+  guessed in). **If you hit a new one:** check `sensor.*_status`'s state at that
+  moment (it'll show `Unknown (code N)` for anything not yet in `STATUS_CODES`),
+  check what Brother's own app calls it if you can, and open an issue - that's how
+  this dict grows.
 - **SNMP auto-discovery.** The config flow is manual-IP-entry only for now. Adding a
   discovery step that broadcasts the SNMP query above and lists found machines is a
   planned follow-up, not blocking current use.
-- **A second machine's compatibility.** This integration is written generically
-  against the API (not hardcoded to the PR1055X), but hasn't yet been confirmed
-  against a different Brother model.
+- **A second machine ("Evie", model `62` - coincidentally the same number as the
+  "broken thread" status code, unrelated) is confirmed compatible** (2026-11-28).
+  Only needed waking up from a sleep mode; no protocol differences found.

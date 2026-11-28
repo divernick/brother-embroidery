@@ -57,6 +57,14 @@ def test_status_text_known_code():
     assert status_text(30) == "stitching"
 
 
+def test_status_text_ready_and_broken_thread():
+    # Confirmed 2026-11-28 against Brother's own My Stitch Monitor app on a real
+    # thread break: 62 while the app showed "Broken Thread", 12 once Nick cleared
+    # it (app showed "Ready") but before pressing start again.
+    assert status_text(62) == "broken thread"
+    assert status_text(12) == "ready"
+
+
 def test_status_text_unknown_code_falls_back_to_numeric():
     # The real gap this integration flags: no code besides 30 is known yet, e.g. a
     # thread break or wiper error. This must never silently look like "stitching".
