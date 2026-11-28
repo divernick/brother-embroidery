@@ -8,6 +8,10 @@ genuinely useful to other Brother-machine owners eventually, not just his own
 dashboard - hence its own standalone, HACS-installable repo rather than living inside
 his private config.
 
+## Repo
+
+GitLab project id 16 (`divernick/brother-embroidery`, https://gitlab.longofam.net/divernick/brother-embroidery), push mirror id 17 to `ssh.github.com:443`, authenticated by a write deploy key on the GitHub repo (`divernick/brother-embroidery`, private). Push to GitLab only; GitHub is a read-only backup. Mirror confirmed working 2026-11-27 (`gh api repos/divernick/brother-embroidery/branches` showed the first commit landed).
+
 ## Decisions made
 
 - **New standalone repo, not bundled into the home-assistant config repo** (Nick,
