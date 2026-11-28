@@ -50,7 +50,17 @@ class BrotherEmbroideryData:
 
     @property
     def status_code(self) -> int | None:
-        return self.embstatus.get("status")
+        """Job status when a design is loaded, else the machine-level status.
+
+        /embstatus.status (job-level, e.g. 30 "stitching") takes priority; when no
+        design is loaded /embstatus is empty, so this falls back to /status.status
+        (machine-level, e.g. 13 "idle") so the sensor doesn't just go blank between
+        jobs.
+        """
+        code = self.embstatus.get("status")
+        if code is None:
+            code = self.status.get("status")
+        return code
 
     @property
     def status_text(self) -> str | None:

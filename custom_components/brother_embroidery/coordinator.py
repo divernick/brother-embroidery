@@ -63,11 +63,15 @@ class BrotherEmbroideryCoordinator(DataUpdateCoordinator[BrotherEmbroideryData])
             embstatus = await self._client.async_get_embstatus()
 
             embinfoid = embstatus.get("embinfoid")
-            if should_refetch_embinfo(
+            if embinfoid is not None and should_refetch_embinfo(
                 embinfoid, self._last_embinfoid, bool(self._embinfo_cache)
             ):
                 self._embinfo_cache = await self._client.async_get_embinfo()
                 self._last_embinfoid = embinfoid
+            elif embinfoid is None:
+                # No design loaded (embstatus was a 503) - nothing to cache.
+                self._embinfo_cache = {}
+                self._last_embinfoid = None
 
             now = dt_util.utcnow()
             if self._status_last_fetched is None or (

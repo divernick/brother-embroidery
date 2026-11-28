@@ -26,6 +26,11 @@ def status_fixture() -> dict:
 
 
 @pytest.fixture
+def status_idle_fixture() -> dict:
+    return _load("status_idle")
+
+
+@pytest.fixture
 def embstatus_fixture() -> dict:
     return _load("embstatus")
 

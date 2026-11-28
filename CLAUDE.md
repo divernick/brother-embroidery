@@ -100,8 +100,27 @@ GitLab project id 16 (`divernick/brother-embroidery`, https://gitlab.longofam.ne
   in both `__init__.py` and `config_flow.py`. All 10 existing `models.py` tests still
   pass and all 8 modules still import cleanly against real HA; not yet re-tested
   against the actual machine through the Marketplace UI (that's Nick's next step).
-- **Still genuinely unverified:** whether the second (combo) machine speaks this same
-  protocol at all; anything about the `status` code enum beyond `30`.
+- **Second real-hardware bug, same session (2026-11-28):** after the TLS fix, the
+  config flow succeeded but setup then retried forever with "GET /embstatus failed:
+  503, message='Service Temporarily Unavailable'". Confirmed via direct `curl -k`
+  that `/embstatus` and `/embinfo` both 503 (plain httpd error page, not JSON)
+  whenever the machine has no design loaded, while `/info` and `/status` stay 200 -
+  a real, previously-unknown API behavior, not a bug in the machine or the network.
+  Also found `/status.status` reports **13 while idle** (distinct from the known
+  `30` "stitching"), which `STATUS_CODES` now includes. **Fixed:** `api.py`'s
+  `_get_json_or_no_job()` maps a 503 on those two endpoints to `{}` instead of
+  raising; `coordinator.py` skips the `/embinfo` refetch attempt entirely when
+  there's no `embinfoid`; `models.py`'s `status_code` falls back to
+  `/status.status` when `/embstatus` is empty so the sensor doesn't go blank
+  between jobs. 12/12 tests pass (2 new, covering the idle fallback), all 8 modules
+  still import cleanly, and the fixed `api.py` was re-run end-to-end against the
+  real machine in its idle state (confirmed `{}` with no exception). See
+  `docs/api-reference.md` for the full endpoint-by-state writeup.
+- **Still genuinely unverified:** whether a design actually running end-to-end
+  through Home Assistant looks right (idle state is now confirmed, a live stitch-out
+  through the Marketplace-installed version is not yet re-confirmed since the fix);
+  whether the second (combo) machine speaks this same protocol at all; any `status`
+  code beyond `13`/`30` (a thread break, wiper error, bobbin-out, etc.).
 
 ## Open items
 

@@ -46,6 +46,24 @@ class BrotherEmbroideryApiClient:
         except (ClientError, ClientResponseError) as err:
             raise BrotherEmbroideryApiError(f"GET {path} failed: {err}") from err
 
+    async def _get_json_or_no_job(self, path: str) -> dict[str, Any]:
+        """Like _get_json, but a 503 means "no design loaded", not a failure.
+
+        Confirmed against real hardware (2026-11-28): /embstatus and /embinfo both
+        return a plain HTTP 503 "Service Temporarily Unavailable" page whenever no
+        job is loaded, while /info and /status answer normally (200) the whole
+        time. A 503 here is the machine's own "nothing to report" signal, not a
+        connectivity problem - so it maps to an empty dict rather than raising.
+        """
+        try:
+            async with self._session.get(self._url(path), timeout=10) as resp:
+                if resp.status == 503:
+                    return {}
+                resp.raise_for_status()
+                return await resp.json(content_type=None)
+        except (ClientError, ClientResponseError, ValueError) as err:
+            raise BrotherEmbroideryApiError(f"GET {path} failed: {err}") from err
+
     async def async_get_info(self) -> dict[str, Any]:
         """Static machine identity: model, serial, name, features."""
         return await self._get_json("/info")
@@ -55,12 +73,18 @@ class BrotherEmbroideryApiClient:
         return await self._get_json("/status")
 
     async def async_get_embstatus(self) -> dict[str, Any]:
-        """Live job progress: current stitch, status code, position."""
-        return await self._get_json("/embstatus")
+        """Live job progress: current stitch, status code, position.
+
+        Returns {} when the machine has no design loaded (see _get_json_or_no_job).
+        """
+        return await self._get_json_or_no_job("/embstatus")
 
     async def async_get_embinfo(self) -> dict[str, Any]:
-        """Current design's totals (stitches/time/colors)."""
-        return await self._get_json("/embinfo")
+        """Current design's totals (stitches/time/colors).
+
+        Returns {} when the machine has no design loaded (see _get_json_or_no_job).
+        """
+        return await self._get_json_or_no_job("/embinfo")
 
     async def async_get_design_image(self) -> bytes:
         """JPEG of the full design preview."""

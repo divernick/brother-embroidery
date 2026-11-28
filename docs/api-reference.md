@@ -74,10 +74,13 @@ possibly a live feed. Not explored or used by this integration yet.
 { "emb": 2, "linkstatus": 0,
   "storage": { "capacity": 209559552, "free": 198508544 },
   "hoop": { "type": 143, "width": 3600, "height": 600 },
-  "status": 30 }
+  "status": 13 }
 ```
 
-`status: 30` is the only value ever observed - see "What's not built yet."
+Two values confirmed so far: `30` while a job captured this API, and **`13` while
+the machine is powered on with no design loaded** (found 2026-11-28, see the
+`/embstatus` 503 behavior below) - labeled `"idle"` in `STATUS_CODES`, inferred from
+context rather than Brother documentation.
 
 ### `GET /embstatus` - live job progress (polled every 10s)
 
@@ -89,12 +92,24 @@ possibly a live feed. Not explored or used by this integration yet.
 
 - `currentstitch` drives `sensor.*_current_stitch`, `sensor.*_progress_percent`, and
   `binary_sensor.*_running`.
-- `status` drives `sensor.*_status` via the `STATUS_CODES` map in `const.py` - **only
-  code `30` ("stitching") is known**; see below.
+- `status` drives `sensor.*_status` via the `STATUS_CODES` map in `const.py`,
+  falling back to `/status.status` when no job is loaded (see below); codes `30`
+  ("stitching") and `13` ("idle") are known so far.
 - `currenttime` is treated as elapsed minutes (best guess, used for
   `sensor.*_time_remaining` alongside `embinfo.totaltime`); not confirmed against the
   app's own UI.
 - `embinfoid` is what the coordinator watches to decide whether to refetch `/embinfo`.
+
+**No design loaded (found 2026-11-28, against real hardware):** with the machine
+powered on but nothing stitching, `/embstatus` and `/embinfo` both return a plain
+HTTP **503 "Service Temporarily Unavailable"** (an httpd-generated error page, not
+JSON), while `/info` and `/status` keep answering 200 the whole time. The
+integration's `api.py` treats a 503 on these two endpoints specifically as "no
+active job" and returns `{}` rather than raising - the first version of this
+integration treated it as a connectivity failure and got stuck in a setup-retry
+loop against real hardware until this was found. `models.py`'s `status_code` falls
+back to `/status.status` in this state so the status sensor doesn't just go blank
+between jobs.
 
 ### `GET /embinfo` - full design metadata (~9.6 KB; only refetched when `embinfoid` changes)
 

@@ -67,6 +67,19 @@ def test_status_text_none_when_no_code():
     assert status_text(None) is None
 
 
+def test_status_code_prefers_job_status_over_machine_status(info_fixture, status_fixture, embstatus_fixture):
+    data = BrotherEmbroideryData(info=info_fixture, status=status_fixture, embstatus=embstatus_fixture)
+    assert data.status_code == 30
+
+
+def test_status_code_falls_back_to_machine_status_when_idle(info_fixture, status_idle_fixture):
+    # No design loaded: /embstatus was a 503, so embstatus is {}. The sensor should
+    # still show the machine-level status (13, "idle") instead of going blank.
+    idle = BrotherEmbroideryData(info=info_fixture, status=status_idle_fixture, embstatus={})
+    assert idle.status_code == 13
+    assert status_text(idle.status_code) == "idle"
+
+
 def test_should_refetch_embinfo_first_fetch_always_true():
     assert should_refetch_embinfo(current_embinfoid=123, last_embinfoid=None, has_cache=False) is True
 
