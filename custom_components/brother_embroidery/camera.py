@@ -42,6 +42,8 @@ class BrotherEmbroideryCamera(CoordinatorEntity[BrotherEmbroideryCoordinator], C
     verify_ssl handling instead of opening a second, uncoordinated polling path.
     """
 
+    _attr_has_entity_name = True
+
     def __init__(
         self,
         coordinator: BrotherEmbroideryCoordinator,

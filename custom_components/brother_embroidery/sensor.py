@@ -115,6 +115,7 @@ class BrotherEmbroiderySensor(CoordinatorEntity[BrotherEmbroideryCoordinator], S
     """A single computed value from the machine's live snapshot."""
 
     entity_description: BrotherEmbroiderySensorEntityDescription
+    _attr_has_entity_name = True
 
     def __init__(
         self,

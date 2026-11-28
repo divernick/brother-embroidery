@@ -30,6 +30,7 @@ class BrotherEmbroideryRunningSensor(
     exact Brother status code for any of those isn't known yet.
     """
 
+    _attr_has_entity_name = True
     _attr_translation_key = "running"
 
     def __init__(self, coordinator: BrotherEmbroideryCoordinator, entry: ConfigEntry) -> None:
