@@ -1,0 +1,368 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Brother Embroidery Machine</title>
+<style>
+/* layout: single-column technical reference, sticky section nav, card-per-endpoint */
+:root{
+  --bg:#f7f5f2; --surface:#ffffff; --surface-2:#f0ece4; --fg:#242018; --muted:#6b6459;
+  --border:#e3ddd2; --accent:#d97b29; --accent-fg:#ffffff; --ok:#3f7a52; --warn:#b8860b;
+  --warn-bg:#fdf3dc; --warn-border:#eccb77; --code-bg:#232017; --code-fg:#eae3d6;
+  --dead-bg:#efece6; --dead-fg:#8a8378;
+  padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#1b1812; --surface:#242019; --surface-2:#2c2720; --fg:#eee7da; --muted:#a79e8e;
+    --border:#38332a; --accent:#e8923f; --accent-fg:#1b1812; --ok:#6cbf86; --warn:#e3b341;
+    --warn-bg:#332b17; --warn-border:#5a4a22; --code-bg:#15130f; --code-fg:#e3dccc;
+    --dead-bg:#241f19; --dead-fg:#7d766a; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#1b1812; --surface:#242019; --surface-2:#2c2720; --fg:#eee7da; --muted:#a79e8e;
+  --border:#38332a; --accent:#e8923f; --accent-fg:#1b1812; --ok:#6cbf86; --warn:#e3b341;
+  --warn-bg:#332b17; --warn-border:#5a4a22; --code-bg:#15130f; --code-fg:#e3dccc;
+  --dead-bg:#241f19; --dead-fg:#7d766a; color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{
+  background:var(--bg); color:var(--fg); font-family:'Inter',system-ui,sans-serif;
+  font-size:15px; line-height:1.55; margin:0;
+  padding-left:max(16px, env(safe-area-inset-left,0px));
+  padding-right:max(16px, env(safe-area-inset-right,0px));
+}
+h1,h2,h3{font-family:'Space Grotesk',system-ui,sans-serif; text-wrap:balance; line-height:1.15}
+code,pre,.mono{font-family:'JetBrains Mono',ui-monospace,monospace}
+main{max-width:760px; margin:0 auto; padding:2.5rem 0 5rem}
+
+.masthead{margin-bottom:1.75rem}
+.masthead h1{font-size:2rem; margin:0 0 .35rem}
+.masthead p{color:var(--muted); margin:0; font-size:1.02rem; max-width:58ch}
+.meta-row{display:flex; gap:.5rem; flex-wrap:wrap; margin-top:1rem}
+.meta-pill{
+  background:var(--surface-2); border:1px solid var(--border); border-radius:999px;
+  padding:.3rem .75rem; font-size:.78rem; color:var(--muted); font-family:'JetBrains Mono',monospace;
+}
+
+nav.toc{
+  display:flex; flex-wrap:wrap; gap:.4rem; margin:1.5rem 0 2.5rem; padding:0;
+}
+nav.toc a{
+  font-size:.82rem; color:var(--fg); text-decoration:none; background:var(--surface);
+  border:1px solid var(--border); border-radius:8px; padding:.35rem .65rem; white-space:nowrap;
+}
+nav.toc a:hover{border-color:var(--accent); color:var(--accent)}
+
+.swatch-strip{
+  display:flex; gap:0; border-radius:12px; overflow:hidden; border:1px solid var(--border);
+  margin:0 0 .6rem; min-width:0;
+}
+.swatch{flex:1; min-width:0; padding:.9rem .5rem .55rem; text-align:center}
+.swatch .chip{width:100%; height:34px; border-radius:6px; margin-bottom:.4rem; border:1px solid rgba(0,0,0,.08)}
+.swatch .name{font-size:.68rem; font-family:'JetBrains Mono',monospace; color:var(--muted); letter-spacing:.02em}
+.caption{font-size:.82rem; color:var(--muted); margin:.4rem 0 2rem}
+
+.callout{border-radius:12px; padding:1.1rem 1.25rem; margin:0 0 2.25rem; border:1px solid var(--border); background:var(--surface)}
+.callout.warn{background:var(--warn-bg); border-color:var(--warn-border)}
+.callout h3{margin:0 0 .5rem; font-size:1rem; display:flex; align-items:center; gap:.5rem}
+.callout.warn h3{color:var(--warn)}
+.callout p{margin:.4rem 0; color:var(--fg)}
+.callout p.muted{color:var(--muted); font-size:.9rem}
+
+section.endpoint{margin-bottom:2.25rem; scroll-margin-top:1rem}
+.card{background:var(--surface); border:1px solid var(--border); border-radius:14px; padding:1.3rem 1.4rem; margin-bottom:0}
+.card-head{display:flex; align-items:center; gap:.6rem; flex-wrap:wrap; margin-bottom:.6rem}
+.verb{
+  font-family:'JetBrains Mono',monospace; font-size:.74rem; font-weight:600; padding:.18rem .5rem;
+  border-radius:6px; letter-spacing:.02em;
+}
+.verb.get{background:#2d6a4f22; color:var(--ok)}
+.verb.post{background:#d97b2922; color:var(--accent)}
+.path{font-family:'JetBrains Mono',monospace; font-size:1rem; font-weight:600}
+.pill-note{font-size:.72rem; color:var(--muted); background:var(--surface-2); border-radius:999px; padding:.2rem .6rem; margin-left:auto}
+.card p{margin:.5rem 0; color:var(--fg)}
+.card p.sub{color:var(--muted); font-size:.92rem}
+
+.codewrap{position:relative; margin:.75rem 0}
+pre{
+  background:var(--code-bg); color:var(--code-fg); border-radius:10px; padding:.95rem 1rem;
+  overflow-x:auto; font-size:.8rem; line-height:1.5; margin:0;
+}
+.copy-btn{
+  position:absolute; top:.5rem; right:.5rem; font-family:'Inter',sans-serif; font-size:.7rem;
+  background:rgba(255,255,255,.08); color:var(--code-fg); border:1px solid rgba(255,255,255,.15);
+  border-radius:6px; padding:.25rem .55rem; cursor:pointer;
+}
+.copy-btn:hover{background:rgba(255,255,255,.16)}
+
+table.fields{width:100%; border-collapse:collapse; margin:.75rem 0; font-size:.85rem}
+table.fields th,table.fields td{text-align:left; padding:.45rem .6rem; border-bottom:1px solid var(--border); vertical-align:top}
+table.fields th{color:var(--muted); font-weight:600; font-size:.74rem; text-transform:uppercase; letter-spacing:.03em}
+table.fields td.field{font-family:'JetBrains Mono',monospace; font-size:.8rem; white-space:nowrap}
+table.fields td.conf{white-space:nowrap}
+.conf-confirmed{color:var(--ok)}
+.conf-guess{color:var(--warn)}
+
+.dead{background:var(--dead-bg); border-color:var(--border)}
+.dead .path, .dead h2{color:var(--dead-fg)}
+.dead p{color:var(--dead-fg)}
+.badge-dead{
+  font-family:'JetBrains Mono',monospace; font-size:.68rem; background:var(--surface);
+  border:1px solid var(--border); color:var(--muted); border-radius:999px; padding:.15rem .55rem;
+  margin-left:auto;
+}
+
+hr.sep{border:none; border-top:1px dashed var(--border); margin:3rem 0 2.25rem}
+footer{color:var(--muted); font-size:.82rem; margin-top:2.5rem; padding-top:1.5rem; border-top:1px solid var(--border)}
+footer code{font-size:.8rem}
+footer a{color:var(--accent)}
+</style>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+<main>
+
+  <div class="masthead">
+    <h1>Brother Embroidery Machine</h1>
+    <p>The local network API behind the <strong>Brother Embroidery Machine</strong> Home Assistant integration &mdash; found by packet-capturing Brother's own My&nbsp;Stitch&nbsp;Monitor app rather than any published documentation, Brother doesn't describe this protocol anywhere. Confirmed working against two different machines: a Brother PR1055X ("Phoebe") and a second, different combo sewing/embroidery model ("Evie").</p>
+    <div class="meta-row">
+      <span class="meta-pill">domain: brother_embroidery</span>
+      <span class="meta-pill">2 machines confirmed</span>
+      <span class="meta-pill">PR1055X + combo model</span>
+      <span class="meta-pill">found 2026&#8209;11&#8209;27</span>
+    </div>
+  </div>
+
+  <nav class="toc">
+    <a href="#method">Method</a>
+    <a href="#discovery">Discovery</a>
+    <a href="#info">/info</a>
+    <a href="#status">/status</a>
+    <a href="#embstatus">/embstatus</a>
+    <a href="#statuscodes">Status codes</a>
+    <a href="#embinfo">/embinfo</a>
+    <a href="#images">Images</a>
+    <a href="#pushnotify">/pushnotify</a>
+    <a href="#debug">Debug console</a>
+    <a href="#gaps">What's missing</a>
+  </nav>
+
+  <div class="callout" id="method">
+    <h3>Two unrelated interfaces, one port</h3>
+    <p>Everything useful lives behind a completely <strong>open, unauthenticated REST API on port 443</strong> &mdash; no login, no token, just a self&#8209;signed certificate. It was found by mirroring an iPad's USB traffic to a Mac with Apple's <code>rvictl</code>, then decrypting the HTTPS calls with a temporary, later&#8209;removed mitmproxy certificate trusted on the iPad.</p>
+    <p class="muted">The same host also answers on a second, Digest&#8209;auth&#8209;gated path (<code>/cgi-bin/</code>) &mdash; an unrelated engineering console, covered at the bottom and not needed for any of this.</p>
+  </div>
+
+  <div class="swatch-strip" id="discovery-swatch">
+    <div class="swatch"><div class="chip" style="background:#000000"></div><div class="name">BLACK</div></div>
+    <div class="swatch"><div class="chip" style="background:#a8a8a8"></div><div class="name">SILVER</div></div>
+    <div class="swatch"><div class="chip" style="background:#f0f0f0;border-color:#00000022"></div><div class="name">WHITE</div></div>
+    <div class="swatch"><div class="chip" style="background:#fe9e32"></div><div class="name">TANGERINE</div></div>
+    <div class="swatch"><div class="chip" style="background:#878787"></div><div class="name">GRAY</div></div>
+  </div>
+  <p class="caption">Real thread colors from the design that was running during the original capture on Phoebe (<code>embinfo.colors</code>) &mdash; 5 of the machine's 10 needle bars were loaded, so this run never needed a manual thread change.</p>
+
+  <section class="endpoint" id="discovery">
+    <div class="card">
+      <div class="card-head"><span class="verb post">SNMP</span><span class="path">broadcast :161</span><span class="pill-note">not needed for HA</span></div>
+      <p class="sub">Before any HTTPS call, the app finds the machine with plain SNMP &mdash; not anything Brother&#8209;specific.</p>
+      <div class="codewrap">
+        <button class="copy-btn" data-copy="discovery">Copy</button>
+        <pre id="discovery">GetRequest  10.1.2.144:50805 -&gt; 10.1.2.255:161   (broadcast, standard SNMP port)
+  OIDs: .1.3.6.1.2.1.1.5.0  .1.3.6.1.2.1.1.6.0  .1.3.6.1.2.1.2.2.1.6.1
+        .1.3.6.1.2.1.25.3.2.1.3.1  .1.3.6.1.4.1.2435.2.4.3.1240.5.2.3.0
+
+GetResponse 10.1.2.190:161 -&gt; 10.1.2.144:50805
+  sysName       .1.5.0  = "52;2;1;1.80"
+  sysLocation   .1.6.0  = "Phoebe"            &lt;- the machine's own name
+  MAC   .2.2.1.6.1      = cc:6b:1e:06:6c:11
+  hrDeviceDescr .25...  = "brother sewing"
+  Brother OID           = 10.1.2.190</pre>
+      </div>
+      <p class="sub">Not needed for Home Assistant &mdash; the config flow takes a plain IP address. The integration's own SNMP auto-discovery is a planned follow-up, not built yet.</p>
+    </div>
+  </section>
+
+  <section class="endpoint" id="info">
+    <div class="card">
+      <div class="card-head"><span class="verb get">GET</span><span class="path">/info</span><span class="pill-note">static &middot; fetched once at setup</span></div>
+      <p class="sub">Machine identity. Its <code>serial</code> becomes the config entry's unique ID &mdash; this is what lets two different machines coexist as separate devices.</p>
+      <div class="codewrap">
+        <button class="copy-btn" data-copy="info-json">Copy</button>
+        <pre id="info-json">{ "model": 52, "type": 2, "oem": 1, "version": "1.80",
+  "machine-id": "5251602801", "serial": "L1B534869", "name": "Phoebe",
+  "apis": {
+    "pedxml": { "version": 1 },
+    "monitoring": { "version": 0, "previewresolution": 2088 },
+    "monitoringpr": { "version": 1, "previewresolution": 2088 },
+    "camera": { "version": 0, "hoopresolution": 2203 },
+    "streaming": { "version": 1 }
+  },
+  "link": { "version": 1 },
+  "features": { "embwidth": 3600, "embheight": 2000, "needles": 10, "postsize": 5000000 } }</pre>
+      </div>
+      <p>The <code>apis</code> block advertises a <code>camera</code> API and a <code>streaming</code> API, separate from the still&#8209;image endpoints below &mdash; possibly a live feed. Not explored; worth a second look if a live camera view is ever wanted. Evie reports <code>model: 62</code> here, a genuinely different number from Phoebe's <code>52</code>.</p>
+    </div>
+  </section>
+
+  <section class="endpoint" id="status">
+    <div class="card">
+      <div class="card-head"><span class="verb get">GET</span><span class="path">/status</span><span class="pill-note">machine-level &middot; polled every 60s</span></div>
+      <div class="codewrap">
+        <button class="copy-btn" data-copy="status-json">Copy</button>
+        <pre id="status-json">{ "emb": 2, "linkstatus": 0,
+  "storage": { "capacity": 209559552, "free": 198508544 },
+  "hoop": { "type": 143, "width": 3600, "height": 600 },
+  "status": 13 }</pre>
+      </div>
+      <p class="sub">Always answers, even with no design loaded. <code>status</code> shares the same code space as <code>embstatus.status</code> below &mdash; see the full table.</p>
+    </div>
+  </section>
+
+  <section class="endpoint" id="embstatus">
+    <div class="card">
+      <div class="card-head"><span class="verb get">GET</span><span class="path">/embstatus</span><span class="pill-note">live &middot; polled every 10s by HA</span></div>
+      <p class="sub">Live job progress &mdash; the app itself polls this roughly once a second. Returns a plain HTTP 503 (not JSON) when no design is loaded; the integration treats that as "no active job," not an error.</p>
+      <div class="codewrap">
+        <button class="copy-btn" data-copy="embstatus-json">Copy</button>
+        <pre id="embstatus-json">{ "id": 1027204410, "embinfoid": 1027204410, "status": 30,
+  "currentstitch": 11286, "currenttime": 37, "stoptime": 7,
+  "reservestop": false, "color": 46, "x": 112, "y": 140 }</pre>
+      </div>
+      <table class="fields">
+        <tr><th>Field</th><th>Meaning</th><th>Confidence</th></tr>
+        <tr><td class="field">currentstitch</td><td>Ticks up stitch&#8209;by&#8209;stitch; drives progress % and the "running" binary sensor</td><td class="conf confirmed">Confirmed</td></tr>
+        <tr><td class="field">status</td><td>Full enum now known &mdash; see the table below</td><td class="conf confirmed">Confirmed</td></tr>
+        <tr><td class="field">currenttime / stoptime</td><td>Likely elapsed minutes / minutes&#8209;to&#8209;next&#8209;stop</td><td class="conf conf-guess">Best guess</td></tr>
+        <tr><td class="field">reservestop</td><td>Always <code>false</code> here; reads like "a stop is queued" (e.g. end of a color block)</td><td class="conf conf-guess">Unconfirmed</td></tr>
+        <tr><td class="field">color</td><td>Index into <code>embinfo.colors</code> for the thread in use</td><td class="conf confirmed">Confirmed</td></tr>
+        <tr><td class="field">x / y</td><td>Current needle position within the hoop</td><td class="conf confirmed">Confirmed</td></tr>
+      </table>
+    </div>
+  </section>
+
+  <section class="endpoint" id="statuscodes">
+    <div class="card">
+      <div class="card-head"><h2 style="margin:0; font-size:1.1rem">The full <code>status</code> code table</h2></div>
+      <p>Rather than waiting for every status to happen naturally, the complete table was read straight out of Brother's own <strong>My Stitch Monitor</strong> Android app (<code>com.brother.ph.brmystitchmonitor</code>, v2.1.5/34) &mdash; pulled off a device with <code>adb</code> and decompiled with <code>jadx</code>. The logic lives in <code>com.brother.ph.monitor.common.CommonUtilKt.getStatusModeWithStatus(int)</code>: a nested switch mapping each code to a named mode, each naming a string shown in the app. This is the literal vendor algorithm, not an inference.</p>
+      <table class="fields">
+        <tr><th>Code</th><th>Meaning</th><th>Confidence</th></tr>
+        <tr><td class="field">10</td><td>ready</td><td class="conf conf-guess">From decompiled table</td></tr>
+        <tr><td class="field">11</td><td>ready</td><td class="conf confirmed">Observed on Evie, matches table</td></tr>
+        <tr><td class="field">12</td><td>ready</td><td class="conf confirmed">Cross&#8209;checked live against the app</td></tr>
+        <tr><td class="field">13</td><td>connected</td><td class="conf confirmed">Observed on Phoebe, matches table</td></tr>
+        <tr><td class="field">30</td><td>stitching</td><td class="conf confirmed">Confirmed, extensively observed</td></tr>
+        <tr><td class="field">40</td><td>waiting for thread change</td><td class="conf conf-guess">From decompiled table</td></tr>
+        <tr><td class="field">41</td><td>paused</td><td class="conf conf-guess">From decompiled table</td></tr>
+        <tr><td class="field">42</td><td>paused</td><td class="conf conf-guess">From decompiled table</td></tr>
+        <tr><td class="field">50</td><td>finished</td><td class="conf conf-guess">From decompiled table</td></tr>
+        <tr><td class="field">60</td><td>broken thread</td><td class="conf conf-guess">From decompiled table</td></tr>
+        <tr><td class="field">61</td><td>broken thread</td><td class="conf conf-guess">From decompiled table</td></tr>
+        <tr><td class="field">62</td><td>broken thread</td><td class="conf confirmed">Cross&#8209;checked live against the app</td></tr>
+        <tr><td class="field">70</td><td>machine error</td><td class="conf conf-guess">From decompiled table</td></tr>
+        <tr><td class="field">98</td><td>settings screen</td><td class="conf conf-guess">From decompiled table</td></tr>
+        <tr><td class="field">99</td><td>machine error</td><td class="conf conf-guess">From decompiled table</td></tr>
+      </table>
+      <p class="sub">Notably, <code>13</code> isn't an explicit case in the switch at all &mdash; any code the switch doesn't recognize falls through to its default, labeled "Connected." This integration's own earlier guess of "idle" for that code was wrong, corrected once the real table was known. <code>12</code> and <code>62</code> were cross&#8209;checked live: Phoebe hit a real thread break and the app showed "Broken Thread" (62), then "Ready" (12) once the jam was cleared but before pressing start again. A future app or firmware update could change this table.</p>
+    </div>
+  </section>
+
+  <section class="endpoint" id="embinfo">
+    <div class="card">
+      <div class="card-head"><span class="verb get">GET</span><span class="path">/embinfo</span><span class="pill-note">~9.6 KB &middot; refetched only when the design changes</span></div>
+      <p class="sub">Full design metadata &mdash; only changes when a new design loads. Also 503s when no design is loaded, same as <code>/embstatus</code>.</p>
+      <div class="codewrap">
+        <button class="copy-btn" data-copy="embinfo-json">Copy</button>
+        <pre id="embinfo-json">{ "imglocation": "/embimage", "id": 1027204410, "filename": "",
+  "left": -287, "top": -300, "right": 387, "bottom": 156,
+  "totaltime": 44, "totalstitches": 13807, "totalcolors": 5, "spm": 550,
+  "singlecolorset": false, "currentneedlebarnumber": 3,
+  "colors": [
+    { "code": 900, "brand": 13, "name": "BLACK", "r": 0, "g": 0, "b": 0,
+      "stitches": 4969, "time": 9, "pause": false, "charm": true,
+      "needlebar": 3, "colorchange": -1 },
+    { "code": 5, "brand": 13, "name": "SILVER", "r": 168, "g": 168, "b": 168,
+      "stitches": 374, "time": 1, "pause": false, "charm": true,
+      "needlebar": 8, "colorchange": -1 }
+    /* ... 19 entries total in this sample, one per thread used ... */
+  ] }</pre>
+      </div>
+      <table class="fields">
+        <tr><th>Field</th><th>Meaning</th><th>Confidence</th></tr>
+        <tr><td class="field">totalstitches / totaltime</td><td>Feeds the HA progress&#8209;% and time&#8209;remaining sensors</td><td class="conf confirmed">Confirmed, in use</td></tr>
+        <tr><td class="field">colors[].pause</td><td>Every entry was <code>false</code> &mdash; this design (5 colors) fit entirely within the 10 needle bars, so it never needed a manual rethread. A design with more colors than needle bars would presumably set this <code>true</code> on the colors that need one.</td><td class="conf conf-guess">Unconfirmed &mdash; no such design was running</td></tr>
+        <tr><td class="field">code / brand / name / rgb</td><td>Thread catalog info (brand 13 = a specific manufacturer numbering system)</td><td class="conf confirmed">Descriptive only</td></tr>
+      </table>
+    </div>
+  </section>
+
+  <section class="endpoint" id="images">
+    <div class="card">
+      <div class="card-head"><span class="verb get">GET</span><span class="path">/embimage</span><span class="pill-note">~15.6 KB JPEG</span></div>
+      <p>Full design preview image. Backs each machine's <code>camera.*_design</code> entity.</p>
+      <div class="card-head" style="margin-top:1rem"><span class="verb get">GET</span><span class="path">/embprogimage</span><span class="pill-note">~14.2 KB JPEG</span></div>
+      <p>Live in&#8209;progress stitch&#8209;out image &mdash; backs <code>camera.*_progress_image</code>. Both are fetched on demand when viewed, not polled on a timer, and both also 503 when no design is loaded.</p>
+    </div>
+  </section>
+
+  <section class="endpoint" id="pushnotify">
+    <div class="card">
+      <div class="card-head"><span class="verb post">POST</span><span class="path">/pushnotify</span><span class="pill-note">204 No Content</span></div>
+      <p>Called by the app every few seconds alongside <code>/embstatus</code>. Likely a keep&#8209;alive or local push&#8209;registration heartbeat &mdash; content wasn't inspected in detail. Not used by this integration.</p>
+      <p class="sub">Separate from the app's call to an AWS API Gateway endpoint for backgrounded push notifications &mdash; that's cloud, unrelated to the machine, and not needed since HA can just poll the machine directly.</p>
+    </div>
+  </section>
+
+  <hr class="sep">
+
+  <section class="endpoint" id="debug">
+    <div class="card dead">
+      <div class="card-head"><h2 style="margin:0; font-size:1.05rem">/cgi&#8209;bin/ debug console</h2><span class="badge-dead">dead end</span></div>
+      <p>Same host, same port 443, Digest&#8209;auth&#8209;gated, realm <code>"HttpdDebug"</code>, served by <code>debut/1.20</code> &mdash; Brother's shared embedded httpd, reused across printer/scanner/label&#8209;maker lines and apparently this machine too. The auth check happens before any file&#8209;existence check, so even made&#8209;up paths under this prefix return 401, not 404.</p>
+      <p>The same server is implicated in the real, disclosed CVE&#8209;2024&#8209;51978 / 51977 (serial&#8209;derived default admin password) &mdash; but those are explicitly scoped by the researchers to printer/scanner/label&#8209;maker models, and this device's serial&#8209;leak vectors are closed, so that path wasn't pursued. Brother's own documented factory defaults were tried at the real login prompt and rejected; no password is findable on the machine itself.</p>
+      <p><strong>Not needed for anything</strong> &mdash; the open API above already has live status, progress, and images with zero authentication. Leave this alone.</p>
+    </div>
+  </section>
+
+  <div class="callout warn" id="gaps">
+    <h3>&#9888;&#65039; What's still missing</h3>
+    <p>The <code>status</code> code enum is now fully known (see the table above), but most of those codes haven't been <em>seen on real hardware</em> yet &mdash; they're confirmed from Brother's own shipped code, not from watching a machine hit them. If a code here ever stops matching what the machine or app actually shows (e.g. after a future firmware or app update), trust the real device.</p>
+    <p>Also still open: whether a design with more colors than needle bars actually sets <code>colors[].pause</code> to <code>true</code> (never seen, see <code>/embinfo</code> above), and SNMP auto&#8209;discovery in the config flow (manual IP entry only for now).</p>
+  </div>
+
+  <footer>
+    This integration is open source: <a href="https://github.com/divernick/brother-embroidery">github.com/divernick/brother-embroidery</a>. Full source detail lives in that repo's <code>docs/api-reference.md</code> and <code>CLAUDE.md</code>.
+  </footer>
+
+</main>
+
+<script>
+document.querySelectorAll('.copy-btn').forEach(function(btn){
+  btn.addEventListener('click', function(){
+    var target = document.getElementById(btn.dataset.copy);
+    if(!target) return;
+    var text = target.textContent;
+    function flash(){ btn.textContent = 'Copied'; setTimeout(function(){ btn.textContent = 'Copy'; }, 1400); }
+    try{
+      navigator.clipboard.writeText(text).then(flash).catch(function(){ fallbackCopy(text, flash); });
+    }catch(e){ fallbackCopy(text, flash); }
+  });
+});
+function fallbackCopy(text, done){
+  try{
+    var ta = document.createElement('textarea');
+    ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta); ta.focus(); ta.select();
+    document.execCommand('copy'); document.body.removeChild(ta);
+    done();
+  }catch(e){ /* clipboard unavailable; no-op */ }
+}
+document.querySelectorAll('nav.toc a').forEach(function(a){
+  a.addEventListener('click', function(e){
+    var id = a.getAttribute('href').slice(1);
+    var el = document.getElementById(id);
+    if(el){ e.preventDefault(); el.scrollIntoView({behavior:'smooth', block:'start'}); }
+  });
+});
+</script>
+
+</body></html>
