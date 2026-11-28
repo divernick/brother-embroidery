@@ -116,25 +116,42 @@ GitLab project id 16 (`divernick/brother-embroidery`, https://gitlab.longofam.ne
   still import cleanly, and the fixed `api.py` was re-run end-to-end against the
   real machine in its idle state (confirmed `{}` with no exception). See
   `docs/api-reference.md` for the full endpoint-by-state writeup.
-- **Still genuinely unverified:** whether a design actually running end-to-end
-  through Home Assistant looks right (idle state is now confirmed, a live stitch-out
-  through the Marketplace-installed version is not yet re-confirmed since the fix);
-  whether the second (combo) machine speaks this same protocol at all; any `status`
-  code beyond `13`/`30` (a thread break, wiper error, bobbin-out, etc.).
+- **Confirmed working end-to-end against real hardware (2026-11-28):** Nick started
+  a real job on Phoebe through the Marketplace-installed integration and all
+  entities populated correctly: `sensor.phoebe` (Current stitch) `581`,
+  `sensor.phoebe_2` (Status) `stitching`, `sensor.phoebe_3` (Progress) `4.0%`,
+  `sensor.phoebe_4` (Time remaining) `44 min`, `sensor.phoebe_5` (Total stitches)
+  `14406`, `sensor.phoebe_7` (Total colors) `5`, `binary_sensor.phoebe` (Running)
+  `on`. Both real-hardware bugs (TLS cipher, idle-state 503s) and the entity-naming
+  bug are fully resolved. Tagged as release `v0.2.0`.
+- **Still genuinely unverified:** whether the second (combo) machine speaks this
+  same protocol at all (attempted 2026-11-28, got the same generic
+  "cannot_connect" error Phoebe originally had - parked until Phoebe's run finishes,
+  could be the same TLS cipher issue on an older/different embedded httpd, or
+  something else entirely); any `status` code beyond `13`/`30` (a thread break,
+  wiper error, bobbin-out, etc.).
 
 ## Open items
 
-1. Install this on Nick's HAOS instance (HACS custom repository, or manual copy into
-   `config/custom_components/`), add "Phoebe" through the real config flow, confirm
-   entities populate correctly.
-2. Once confirmed working: back in the `home-assistant` repo, extract
-   `embroidery_machine_stalled` out of `config/packages/embroidery_machine.yaml` into
-   its own automation file pointed at this integration's real entity_ids, update the
+1. ~~Install this on Nick's HAOS instance... confirm entities populate correctly.~~
+   Done 2026-11-28 - confirmed working against a real running job (see "Build/test
+   quirks" above). Installed via the built-in Marketplace (HA 2026.11 replaced HACS)
+   using the public GitHub mirror, not GitLab directly - Marketplace only reads
+   public GitHub repos.
+2. Back in the `home-assistant` repo: extract `embroidery_machine_stalled` out of
+   `config/packages/embroidery_machine.yaml` into its own automation file pointed at
+   this integration's real entity_ids (`sensor.phoebe` etc. - see above), update the
    four stale references in `config/dashboards/sewing-studio.json`, delete that YAML
    package, and update that repo's `CLAUDE.md` item 43 to point here instead.
-3. Test against the second (combo sewing/embroidery) machine once it's convenient;
-   update this repo's README/docs with the result either way.
-4. SNMP auto-discovery fast-follow, once the manual-entry flow above is confirmed
+3. Test against the second (combo sewing/embroidery) machine - attempted 2026-11-28,
+   failed with the same generic "cannot_connect" error Phoebe originally had before
+   the TLS fix; parked until Phoebe's current job finishes. Update this repo's
+   README/docs with the result either way.
+4. SNMP auto-discovery fast-follow, now that the manual-entry flow is confirmed
    working for real.
 5. `pytest-homeassistant-custom-component`-based tests for config_flow.py/
    coordinator.py, if/when this gets closer to a real HACS submission.
+6. Keep tagging a GitHub Release (bump `manifest.json`'s `version`, `git tag`, `gh
+   release create`) for each real fix going forward - the Marketplace appears to
+   key update detection off Releases rather than bare commits to `main`, which is
+   likely why it missed one update during today's back-and-forth.

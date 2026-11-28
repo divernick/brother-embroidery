@@ -44,7 +44,9 @@ follow-up, see `CLAUDE.md`.)
 
 ## Status
 
-Early and single-household-tested. The biggest open gap is the Brother `status` code
-enum - only code `30` ("stitching") has been observed; anything else (a thread break,
-wiper error, bobbin-out, etc.) currently just shows as `Unknown (code N)`. See
+Confirmed working end-to-end against real hardware (a Brother PR1055X), including a
+real job started from scratch through Home Assistant's Marketplace. The biggest open
+gap is the Brother `status` code enum - only `30` ("stitching") and `13` ("idle",
+no design loaded) have been observed; anything else (a thread break, wiper error,
+bobbin-out, etc.) currently just shows as `Unknown (code N)`. See
 `docs/api-reference.md` for how to help fill that in if you hit one.
