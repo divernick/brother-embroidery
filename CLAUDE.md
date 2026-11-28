@@ -174,6 +174,24 @@ GitLab project id 16 (`divernick/brother-embroidery`, https://gitlab.longofam.ne
   corrected label replacing the old wrong "idle" guess). Both the cross-checked and
   the decompiled-only labels are now validated live, not just in theory.
 
+47. **Icon added, and a wrong assumption corrected along the way (2026-11-28).**
+    Built a simple original flat-SVG icon (machine arm, spool + thread, needle
+    piercing an embroidery hoop - deliberately not imitating Brother's own
+    branding/colors, same trademark caution as the domain-naming note above) with
+    `rsvg-convert` (`brew install librsvg`), committed as `icon.svg`/`icon.png` at
+    the repo root for HACS/Marketplace's own catalog listing. Initially told Nick
+    the *device tile* icon (Settings > Devices & Services) would need a PR to the
+    separate community `home-assistant/brands` repo - **wrong**, corrected after
+    Nick reported no icon change post-update: since HA 2026.3, a custom integration
+    can ship its own brand images directly inside its own folder,
+    `custom_components/brother_embroidery/brand/{icon.png,icon@2x.png,...}` (also
+    supports `logo.png`/`dark_icon.png`/`dark_logo.png`/`@2x` variants, none added
+    yet), no manifest change needed, local images take priority over the CDN.
+    Added `brand/icon.png` (256) and `brand/icon@2x.png` (512) there. Not yet
+    confirmed whether this needs a full HA restart to show (code-folder changes
+    generally do, per the Python-import discussion elsewhere in this file) -
+    Nick's next update+restart will confirm.
+
 ## Open items
 
 1. ~~Install this on Nick's HAOS instance... confirm entities populate correctly.~~
