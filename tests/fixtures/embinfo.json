@@ -1,0 +1,45 @@
+{
+  "imglocation": "/embimage",
+  "id": 1027204410,
+  "filename": "",
+  "left": -287,
+  "top": -300,
+  "right": 387,
+  "bottom": 156,
+  "totaltime": 44,
+  "totalstitches": 13807,
+  "totalcolors": 5,
+  "spm": 550,
+  "singlecolorset": false,
+  "currentneedlebarnumber": 3,
+  "colors": [
+    {
+      "code": 900,
+      "brand": 13,
+      "name": "BLACK",
+      "r": 0,
+      "g": 0,
+      "b": 0,
+      "stitches": 4969,
+      "time": 9,
+      "pause": false,
+      "charm": true,
+      "needlebar": 3,
+      "colorchange": -1
+    },
+    {
+      "code": 5,
+      "brand": 13,
+      "name": "SILVER",
+      "r": 168,
+      "g": 168,
+      "b": 168,
+      "stitches": 374,
+      "time": 1,
+      "pause": false,
+      "charm": true,
+      "needlebar": 8,
+      "colorchange": -1
+    }
+  ]
+}

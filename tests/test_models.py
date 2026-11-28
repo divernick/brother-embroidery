@@ -1,0 +1,85 @@
+"""Unit tests for the pure logic in custom_components/brother_embroidery/models.py.
+
+No Home Assistant test harness needed - these exercise plain Python against the
+real captured JSON samples in tests/fixtures/.
+"""
+
+from __future__ import annotations
+
+from _isolated_import import load_pure_module
+
+_models = load_pure_module("models")
+BrotherEmbroideryData = _models.BrotherEmbroideryData
+should_refetch_embinfo = _models.should_refetch_embinfo
+status_text = _models.status_text
+
+
+def test_progress_percent_and_time_remaining(info_fixture, status_fixture, embstatus_fixture, embinfo_fixture):
+    data = BrotherEmbroideryData(
+        info=info_fixture,
+        status=status_fixture,
+        embstatus=embstatus_fixture,
+        embinfo=embinfo_fixture,
+    )
+    # 11286 / 13807 * 100 = 81.7...
+    assert data.progress_percent == 81.7
+    # 44 - 37 = 7 minutes remaining
+    assert data.time_remaining_min == 7
+    assert data.current_stitch == 11286
+    assert data.total_stitches == 13807
+    assert data.running is True
+
+
+def test_running_is_false_when_job_finished(info_fixture, embinfo_fixture):
+    finished = BrotherEmbroideryData(
+        info=info_fixture,
+        embstatus={"currentstitch": 13807},
+        embinfo=embinfo_fixture,
+    )
+    assert finished.running is False
+
+
+def test_running_is_false_with_no_design_loaded(info_fixture):
+    empty = BrotherEmbroideryData(info=info_fixture, embstatus={}, embinfo={})
+    assert empty.running is False
+    assert empty.progress_percent is None
+    assert empty.time_remaining_min is None
+
+
+def test_hoop_and_storage_from_status(info_fixture, status_fixture):
+    data = BrotherEmbroideryData(info=info_fixture, status=status_fixture)
+    assert data.hoop_width == 3600
+    assert data.hoop_height == 600
+    assert data.storage_free == 198508544
+
+
+def test_status_text_known_code():
+    assert status_text(30) == "stitching"
+
+
+def test_status_text_unknown_code_falls_back_to_numeric():
+    # The real gap this integration flags: no code besides 30 is known yet, e.g. a
+    # thread break or wiper error. This must never silently look like "stitching".
+    assert status_text(99) == "Unknown (code 99)"
+
+
+def test_status_text_none_when_no_code():
+    assert status_text(None) is None
+
+
+def test_should_refetch_embinfo_first_fetch_always_true():
+    assert should_refetch_embinfo(current_embinfoid=123, last_embinfoid=None, has_cache=False) is True
+
+
+def test_should_refetch_embinfo_same_design_skips_refetch():
+    assert (
+        should_refetch_embinfo(current_embinfoid=123, last_embinfoid=123, has_cache=True)
+        is False
+    )
+
+
+def test_should_refetch_embinfo_new_design_triggers_refetch():
+    assert (
+        should_refetch_embinfo(current_embinfoid=456, last_embinfoid=123, has_cache=True)
+        is True
+    )

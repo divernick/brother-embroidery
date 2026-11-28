@@ -1,0 +1,44 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Connect to a Brother embroidery/sewing machine",
+        "description": "Enter the machine's IP address or hostname on your local network. No account or password is needed - its local API has no authentication.",
+        "data": {
+          "host": "Host or IP address",
+          "verify_ssl": "Verify SSL certificate"
+        },
+        "data_description": {
+          "verify_ssl": "Leave this off unless you've replaced the machine's certificate - it ships with a self-signed one."
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Couldn't reach the machine at that address, or it didn't respond the way this integration expects."
+    },
+    "abort": {
+      "already_configured": "This machine is already configured."
+    }
+  },
+  "entity": {
+    "sensor": {
+      "current_stitch": { "name": "Current stitch" },
+      "status": { "name": "Status" },
+      "progress_percent": { "name": "Progress" },
+      "time_remaining": { "name": "Time remaining" },
+      "total_stitches": { "name": "Total stitches" },
+      "total_time": { "name": "Total time" },
+      "total_colors": { "name": "Total colors" },
+      "hoop_width": { "name": "Hoop width" },
+      "hoop_height": { "name": "Hoop height" },
+      "storage_free": { "name": "Storage free" }
+    },
+    "binary_sensor": {
+      "running": { "name": "Running" }
+    },
+    "camera": {
+      "design_image": { "name": "Design" },
+      "progress_image": { "name": "Progress image" }
+    }
+  }
+}

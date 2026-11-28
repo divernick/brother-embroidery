@@ -1,0 +1,104 @@
+# brother-embroidery project context
+
+A Home Assistant custom integration for Brother embroidery/sewing machines, started
+2026-11-27 as a restructuring of a quick YAML package originally built in Nick's
+private `home-assistant` config repo (see that repo's `CLAUDE.md` item 43/44 and
+`docs/embroidery-machine-api.md` for the discovery narrative). Nick wants this
+genuinely useful to other Brother-machine owners eventually, not just his own
+dashboard - hence its own standalone, HACS-installable repo rather than living inside
+his private config.
+
+## Decisions made
+
+- **New standalone repo, not bundled into the home-assistant config repo** (Nick,
+  2026-11-27) - needs to be independently installable (HACS custom repository) to
+  ever be useful to others.
+- **v1 ships with manual IP entry only, no auto-discovery** (Nick, 2026-11-27).
+  Brother's own My Stitch Monitor app finds machines via a plain SNMP broadcast (see
+  `docs/api-reference.md`), which isn't one of Home Assistant's built-in discovery
+  protocols (zeroconf/SSDP/dhcp) - writing that is real, deliberately deferred work.
+- **Multi-machine support from day one** (Nick, 2026-11-27) - each machine is its own
+  config entry/device, keyed by the machine's `/info.serial` as the HA unique_id.
+  Nick owns two Brother machines: "Phoebe" (PR1055X, embroidery-only, confirmed
+  working) and a second combo sewing/embroidery machine also compatible with My
+  Stitch Monitor (not yet tested against this integration).
+- **No notification/alerting logic lives in the integration** - it only exposes
+  entities (sensor/binary_sensor/camera per device). A "machine stopped" alert is a
+  regular Home Assistant automation built on `binary_sensor.*_running`, same
+  architecture as the original YAML package's `embroidery_machine_stalled`
+  automation, just pointed at this integration's entities instead.
+- **Domain:** `brother_embroidery`. Named descriptively rather than model-locked
+  (`brother_pr1055x` etc.) since a second machine already exists. One naming
+  caution for if this is ever submitted to the official HACS default store (not just
+  kept as a custom repository): using "Brother" in a technical slug is unlikely to
+  be an issue in practice (see precedent: `tplink`, `samsungtv`, `lennoxs30` already
+  in this same household's HA instance) but hasn't been tested against HACS's actual
+  submission review.
+- **Pure logic split out into `models.py`, with zero Home Assistant imports**
+  (2026-11-27) - specifically so the progress/time-remaining/caching computations
+  could be unit-tested without installing the full `homeassistant` package or
+  `pytest-homeassistant-custom-component`. `tests/_isolated_import.py` loads it
+  directly via `importlib`, registering fake parent packages in `sys.modules` first,
+  so importing it doesn't execute `custom_components/brother_embroidery/__init__.py`
+  (which does need real Home Assistant).
+- **Coordinator fetches `/embstatus` every 10s, `/embinfo` only when its `embinfoid`
+  changes, and `/status` every 60s** - all merged into one `BrotherEmbroideryData`
+  snapshot per update, computed once rather than duplicated per-entity (the original
+  YAML package had the same `if unavailable/unknown` guard copy-pasted across three
+  separate template sensors).
+- **Cameras fetch on demand, not on the coordinator's timer** - `camera.py`'s two
+  entities call `/embimage`/`/embprogimage` directly through the same API client
+  rather than using HA's `generic` camera platform pointed at a raw URL, so they
+  share the coordinator's session/verify_ssl handling instead of opening a second,
+  uncoordinated polling path.
+- **LICENSE: MIT** - Nick's default assumption when asked, not an explicit request;
+  easy to change later if he wants something else.
+
+## Build/test quirks
+
+- **Testing without full Home Assistant:** `tests/test_models.py` covers
+  `models.py`'s pure logic (progress %, time remaining, the `embinfoid`-change
+  caching decision, the status-code fallback) with plain `pytest` - no Home
+  Assistant install needed for these, they run in milliseconds.
+- **Confirmed the real integration code actually imports correctly** (2026-11-27):
+  installed the real `homeassistant` PyPI package (plus `numpy` and `PyTurboJPEG`,
+  both pulled in transitively by `homeassistant.components.camera`) into a local
+  `.venv` and successfully imported every module (`const`, `models`, `api`,
+  `coordinator`, `config_flow`, `sensor`, `binary_sensor`, `camera`) against real Home
+  Assistant classes - catches import-path/API-signature mistakes that plain syntax
+  checking can't. A harmless `RuntimeError`/warning about a missing native
+  `libturbojpeg` library prints during this but doesn't block the import; real
+  HAOS installs don't need `PyTurboJPEG`'s native lib for this integration's own
+  code to work, it's purely a transitive import-time dependency of HA's own camera
+  component.
+- **Not yet runnable: `pytest-homeassistant-custom-component`-based config_flow/
+  coordinator integration tests** (e.g. actually exercising
+  `BrotherEmbroideryConfigFlow.async_step_user`'s abort-on-duplicate-serial
+  behavior end-to-end, or `BrotherEmbroideryCoordinator._async_update_data` against
+  a mocked `aiohttp` session). That package pins its own Home Assistant version and
+  pulls in a much larger test-only dependency set; not installed in this pass given
+  time/size tradeoffs. The config flow and coordinator were reviewed by hand and the
+  modules import cleanly against real HA (see above), but their actual runtime
+  behavior (the unique_id/abort flow, the live update loop) is unverified by
+  automated tests - flagging this honestly rather than pretending otherwise.
+- **Genuinely unverified against real hardware:** the config flow has never been run
+  against an actual machine from inside a real Home Assistant instance; whether the
+  second (combo) machine speaks this same protocol at all; anything about the
+  `status` code enum beyond `30`.
+
+## Open items
+
+1. Install this on Nick's HAOS instance (HACS custom repository, or manual copy into
+   `config/custom_components/`), add "Phoebe" through the real config flow, confirm
+   entities populate correctly.
+2. Once confirmed working: back in the `home-assistant` repo, extract
+   `embroidery_machine_stalled` out of `config/packages/embroidery_machine.yaml` into
+   its own automation file pointed at this integration's real entity_ids, update the
+   four stale references in `config/dashboards/sewing-studio.json`, delete that YAML
+   package, and update that repo's `CLAUDE.md` item 43 to point here instead.
+3. Test against the second (combo sewing/embroidery) machine once it's convenient;
+   update this repo's README/docs with the result either way.
+4. SNMP auto-discovery fast-follow, once the manual-entry flow above is confirmed
+   working for real.
+5. `pytest-homeassistant-custom-component`-based tests for config_flow.py/
+   coordinator.py, if/when this gets closer to a real HACS submission.

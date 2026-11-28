@@ -1,0 +1,12 @@
+{
+  "domain": "brother_embroidery",
+  "name": "Brother Embroidery Machine",
+  "codeowners": ["@divernick"],
+  "config_flow": true,
+  "documentation": "https://github.com/divernick/brother-embroidery",
+  "iot_class": "local_polling",
+  "integration_type": "device",
+  "issue_tracker": "https://github.com/divernick/brother-embroidery/issues",
+  "requirements": [],
+  "version": "0.1.0"
+}

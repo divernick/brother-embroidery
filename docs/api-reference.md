@@ -1,0 +1,128 @@
+# Brother embroidery/sewing machine - local API reference
+
+This is the API this integration talks to. It isn't published anywhere by Brother -
+found by packet-capturing Brother's own **My Stitch Monitor** app: `rvictl` mirrored
+an iPhone/iPad's USB traffic to a Mac, which showed the discovery step in cleartext
+(plain SNMP); a temporary mitmproxy certificate trusted on the phone then decrypted
+the HTTPS status/image traffic, removed again afterward. (Full narrative, specific to
+the first machine this was tried against - a Brother PR1055X named "Phoebe" - lives
+in the `home-assistant` repo's `docs/embroidery-machine-api.md` and `CLAUDE.md` item
+43; this document is the implementation-facing version that evolves with the code.)
+
+There are **two unrelated interfaces** on these machines. This integration only uses
+the first.
+
+## 1. The open status/image API (port 443, no authentication at all)
+
+Every request below was sent and answered with **no `Authorization` header, no
+cookie, no token** - just a self-signed TLS cert, hence `verify_ssl` defaults to off
+in the config flow.
+
+### Discovery (not implemented yet - see "What's not built yet" below)
+
+My Stitch Monitor finds machines with a plain **SNMP** broadcast, not anything
+Brother-specific:
+
+```
+GetRequest  <phone>:50805 -> <broadcast>:161   (standard SNMP port)
+  OIDs requested: .1.3.6.1.2.1.1.5.0  .1.3.6.1.2.1.1.6.0  .1.3.6.1.2.1.2.2.1.6.1
+                  .1.3.6.1.2.1.25.3.2.1.3.1  .1.3.6.1.4.1.2435.2.4.3.1240.5.2.3.0
+
+GetResponse <machine>:161 -> <phone>:50805
+  .1.3.6.1.2.1.1.5.0                    = "52;2;1;1.80"        (sysName)
+  .1.3.6.1.2.1.1.6.0                    = "Phoebe"             (sysLocation - the machine's own name)
+  .1.3.6.1.2.1.2.2.1.6.1                 = <MAC address>
+  .1.3.6.1.2.1.25.3.2.1.3.1              = "brother sewing"    (hrDeviceDescr)
+  .1.3.6.1.4.1.2435.2.4.3.1240.5.2.3.0   = <machine's own IP>  (Brother's own enterprise OID)
+```
+
+### `GET /info` - machine identity (static; fetched once at setup, never polled again)
+
+```json
+{ "model": 52, "type": 2, "oem": 1, "version": "1.80", "machine-id": "5251602801",
+  "serial": "L1B534869", "name": "Phoebe",
+  "apis": { "pedxml": { "version": 1 }, "monitoring": { "version": 0, "previewresolution": 2088 },
+            "monitoringpr": { "version": 1, "previewresolution": 2088 },
+            "camera": { "version": 0, "hoopresolution": 2203 }, "streaming": { "version": 1 } },
+  "link": { "version": 1 },
+  "features": { "embwidth": 3600, "embheight": 2000, "needles": 10, "postsize": 5000000 } }
+```
+
+`serial` is used as the config entry's `unique_id`. The `apis` block advertises a
+`camera` API and a `streaming` API separate from the still-image endpoints below -
+possibly a live feed. Not explored or used by this integration yet.
+
+### `GET /status` - machine-level state (polled every 60s)
+
+```json
+{ "emb": 2, "linkstatus": 0,
+  "storage": { "capacity": 209559552, "free": 198508544 },
+  "hoop": { "type": 143, "width": 3600, "height": 600 },
+  "status": 30 }
+```
+
+`status: 30` is the only value ever observed - see "What's not built yet."
+
+### `GET /embstatus` - live job progress (polled every 10s)
+
+```json
+{ "id": 1027204410, "embinfoid": 1027204410, "status": 30,
+  "currentstitch": 11286, "currenttime": 37, "stoptime": 7,
+  "reservestop": false, "color": 46, "x": 112, "y": 140 }
+```
+
+- `currentstitch` drives `sensor.*_current_stitch`, `sensor.*_progress_percent`, and
+  `binary_sensor.*_running`.
+- `status` drives `sensor.*_status` via the `STATUS_CODES` map in `const.py` - **only
+  code `30` ("stitching") is known**; see below.
+- `currenttime` is treated as elapsed minutes (best guess, used for
+  `sensor.*_time_remaining` alongside `embinfo.totaltime`); not confirmed against the
+  app's own UI.
+- `embinfoid` is what the coordinator watches to decide whether to refetch `/embinfo`.
+
+### `GET /embinfo` - full design metadata (~9.6 KB; only refetched when `embinfoid` changes)
+
+```json
+{ "totaltime": 44, "totalstitches": 13807, "totalcolors": 5, "spm": 550,
+  "colors": [ { "code": 900, "name": "BLACK", "stitches": 4969, "pause": false, ... }, ... ] }
+```
+
+`colors[].pause` was `false` on every entry seen so far (a 5-color design fit
+entirely within the machine's 10 needle bars, so it never needed a manual rethread).
+A design with more colors than needle bars would presumably set this `true` on the
+colors that need one - not confirmed, not surfaced as an entity yet.
+
+### `GET /embimage` / `GET /embprogimage` - JPEG images
+
+Full design preview and the live in-progress stitch-out. Backs `camera.*_design` and
+`camera.*_progress_image`, fetched on demand (not polled on the coordinator's timer).
+
+### `POST /pushnotify`
+
+A local heartbeat/push-registration call the app makes alongside `/embstatus`. Not
+used by this integration.
+
+## 2. The separate debug console (not used, don't bother)
+
+The same host also answers on `/cgi-bin/` and `/cgi/`, gated by HTTP Digest auth
+(realm `"HttpdDebug"`, server `debut/1.20` - a Brother embedded httpd shared across
+many printer/scanner/label-maker lines). It's unrelated to anything My Stitch Monitor
+does and isn't needed for this integration - the open API above already has
+everything, with no authentication required.
+
+## What's not built yet
+
+- **The `status` code enum.** Every capture session so far happened to be a clean,
+  uninterrupted stitch run, so `30` ("stitching") is the only code ever observed.
+  Brother's own app is known to distinguish a broken thread from a wiper error from
+  other stops, meaning a richer enum (or a separate field) exists and just hasn't
+  been exercised. **If you hit a real stop/error:** check `sensor.*_status`'s state
+  at that moment (it'll show `Unknown (code N)` for anything not yet in
+  `STATUS_CODES`) and open an issue with the code and what actually happened - that's
+  how this dict grows.
+- **SNMP auto-discovery.** The config flow is manual-IP-entry only for now. Adding a
+  discovery step that broadcasts the SNMP query above and lists found machines is a
+  planned follow-up, not blocking current use.
+- **A second machine's compatibility.** This integration is written generically
+  against the API (not hardcoded to the PR1055X), but hasn't yet been confirmed
+  against a different Brother model.

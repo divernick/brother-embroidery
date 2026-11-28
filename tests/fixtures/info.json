@@ -1,0 +1,18 @@
+{
+  "model": 52,
+  "type": 2,
+  "oem": 1,
+  "version": "1.80",
+  "machine-id": "5251602801",
+  "serial": "L1B534869",
+  "name": "Phoebe",
+  "apis": {
+    "pedxml": { "version": 1 },
+    "monitoring": { "version": 0, "previewresolution": 2088 },
+    "monitoringpr": { "version": 1, "previewresolution": 2088 },
+    "camera": { "version": 0, "hoopresolution": 2203 },
+    "streaming": { "version": 1 }
+  },
+  "link": { "version": 1 },
+  "features": { "embwidth": 3600, "embheight": 2000, "needles": 10, "postsize": 5000000 }
+}
