@@ -10,7 +10,7 @@ his private config.
 
 ## Repo
 
-GitLab project id 16 (`divernick/brother-embroidery`, https://gitlab.longofam.net/divernick/brother-embroidery), push mirror id 17 to `ssh.github.com:443`, authenticated by a write deploy key on the GitHub repo (`divernick/brother-embroidery`, private). Push to GitLab only; GitHub is a read-only backup. Mirror confirmed working 2026-11-27 (`gh api repos/divernick/brother-embroidery/branches` showed the first commit landed).
+GitLab project id 16 (`divernick/brother-embroidery`, https://gitlab.longofam.net/divernick/brother-embroidery), push mirror id 17 to `ssh.github.com:443`, authenticated by a write deploy key on the GitHub repo (`divernick/brother-embroidery`, **public**, so the Home Assistant Marketplace can install from it; confirmed with `gh` 2026-11-28). Push to GitLab only; GitHub is a read-only mirror. **Everything committed here, this file included, is published: no secrets, and nothing about the home network or accounts that should stay private.** Mirror confirmed working 2026-11-27 (`gh api repos/divernick/brother-embroidery/branches` showed the first commit landed).
 
 ## Decisions made
 
@@ -123,7 +123,8 @@ GitLab project id 16 (`divernick/brother-embroidery`, https://gitlab.longofam.ne
   `sensor.phoebe_4` (Time remaining) `44 min`, `sensor.phoebe_5` (Total stitches)
   `14406`, `sensor.phoebe_7` (Total colors) `5`, `binary_sensor.phoebe` (Running)
   `on`. Both real-hardware bugs (TLS cipher, idle-state 503s) and the entity-naming
-  bug are fully resolved. Tagged as release `v0.2.0`.
+  bug are fully resolved. A `v0.2.0` git tag exists, but **nothing is released yet**: there
+  is no GitHub Release (Nick, 2026-11-28).
 - **Second machine ("Evie") confirmed compatible (2026-11-28):** added successfully
   after Nick woke it up - it was asleep/in a power-saving mode, which is why the
   config flow failed with the same generic "cannot_connect" error as Phoebe's
@@ -210,7 +211,8 @@ GitLab project id 16 (`divernick/brother-embroidery`, https://gitlab.longofam.ne
    working for real.
 5. `pytest-homeassistant-custom-component`-based tests for config_flow.py/
    coordinator.py, if/when this gets closer to a real HACS submission.
-6. Keep tagging a GitHub Release (bump `manifest.json`'s `version`, `git tag`, `gh
-   release create`) for each real fix going forward - the Marketplace appears to
+6. Not released yet (Nick, 2026-11-28): don't cut a GitHub Release until he says so.
+   Once releasing starts, tag one (bump `manifest.json`'s `version`, `git tag`, `gh
+   release create`) for each real fix - the Marketplace appears to
    key update detection off Releases rather than bare commits to `main`, which is
    likely why it missed one update during today's back-and-forth.
