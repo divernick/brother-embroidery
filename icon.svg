@@ -1,22 +1,47 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
-  <!-- base platform -->
-  <rect x="30" y="176" width="196" height="24" rx="8" fill="#37474F"/>
-  <!-- pillar -->
-  <rect x="54" y="70" width="34" height="108" rx="12" fill="#37474F"/>
-  <!-- arm -->
-  <rect x="54" y="56" width="150" height="30" rx="15" fill="#37474F"/>
-  <!-- head / needle housing -->
-  <rect x="180" y="56" width="30" height="74" rx="14" fill="#37474F"/>
-  <!-- thread from spool to needle -->
-  <path d="M 71 40 C 120 60, 150 68, 195 108" stroke="#E8604C" stroke-width="3" fill="none" stroke-linecap="round"/>
-  <!-- spool -->
-  <circle cx="71" cy="55" r="18" fill="#FDF3E3" stroke="#37474F" stroke-width="4"/>
-  <line x1="56" y1="49" x2="86" y2="49" stroke="#E8604C" stroke-width="3" stroke-linecap="round"/>
-  <line x1="56" y1="55" x2="86" y2="55" stroke="#E8604C" stroke-width="3" stroke-linecap="round"/>
-  <line x1="56" y1="61" x2="86" y2="61" stroke="#E8604C" stroke-width="3" stroke-linecap="round"/>
-  <!-- embroidery hoop -->
-  <circle cx="195" cy="176" r="36" fill="none" stroke="#C9A227" stroke-width="12"/>
-  <circle cx="195" cy="176" r="24" fill="#FDF3E3"/>
-  <!-- needle, piercing into the hoop -->
-  <rect x="192" y="116" width="6" height="64" rx="3" fill="#E8604C"/>
+  <!-- feet -->
+  <rect x="66" y="204" width="20" height="14" rx="4" fill="#37474F"/>
+  <rect x="170" y="204" width="20" height="14" rx="4" fill="#37474F"/>
+  <!-- base -->
+  <rect x="50" y="196" width="156" height="14" rx="6" fill="#37474F"/>
+  <!-- body -->
+  <rect x="48" y="118" width="160" height="82" rx="16" fill="#EDE6D8" stroke="#37474F" stroke-width="5"/>
+  <!-- subtle flank ribbing, either side of the needle case -->
+  <rect x="70" y="142" width="6" height="42" rx="3" fill="#D8CFBC"/>
+  <rect x="80" y="142" width="6" height="42" rx="3" fill="#D8CFBC"/>
+  <rect x="180" y="142" width="6" height="42" rx="3" fill="#D8CFBC"/>
+  <rect x="190" y="142" width="6" height="42" rx="3" fill="#D8CFBC"/>
+  <!-- needle case, the machine's stitching head -->
+  <rect x="90" y="126" width="76" height="58" rx="10" fill="#D7CDB8" stroke="#37474F" stroke-width="4"/>
+  <!-- needle bars hanging down from the case -->
+  <rect x="97" y="150" width="5" height="48" rx="2.5" fill="#5C6670"/>
+  <rect x="109" y="150" width="5" height="48" rx="2.5" fill="#5C6670"/>
+  <rect x="121" y="150" width="5" height="48" rx="2.5" fill="#5C6670"/>
+  <rect x="133" y="150" width="5" height="48" rx="2.5" fill="#5C6670"/>
+  <rect x="145" y="150" width="5" height="48" rx="2.5" fill="#5C6670"/>
+  <rect x="157" y="150" width="5" height="48" rx="2.5" fill="#5C6670"/>
+  <!-- thread guides from spools to body -->
+  <line x1="69" y1="118" x2="69" y2="98" stroke="#9AA5AB" stroke-width="3" stroke-linecap="round"/>
+  <line x1="91" y1="118" x2="91" y2="98" stroke="#9AA5AB" stroke-width="3" stroke-linecap="round"/>
+  <line x1="113" y1="118" x2="113" y2="98" stroke="#9AA5AB" stroke-width="3" stroke-linecap="round"/>
+  <line x1="135" y1="118" x2="135" y2="98" stroke="#9AA5AB" stroke-width="3" stroke-linecap="round"/>
+  <line x1="157" y1="118" x2="157" y2="98" stroke="#9AA5AB" stroke-width="3" stroke-linecap="round"/>
+  <line x1="179" y1="118" x2="179" y2="98" stroke="#9AA5AB" stroke-width="3" stroke-linecap="round"/>
+  <line x1="201" y1="118" x2="201" y2="98" stroke="#9AA5AB" stroke-width="3" stroke-linecap="round"/>
+  <!-- spool rail -->
+  <rect x="52" y="90" width="162" height="10" rx="5" fill="#37474F"/>
+  <!-- colorful spools -->
+  <circle cx="69" cy="90" r="13" fill="#E53935" stroke="#37474F" stroke-width="3"/>
+  <circle cx="91" cy="90" r="13" fill="#FB8C00" stroke="#37474F" stroke-width="3"/>
+  <circle cx="113" cy="90" r="13" fill="#FDD835" stroke="#37474F" stroke-width="3"/>
+  <circle cx="135" cy="90" r="13" fill="#43A047" stroke="#37474F" stroke-width="3"/>
+  <circle cx="157" cy="90" r="13" fill="#1E88E5" stroke="#37474F" stroke-width="3"/>
+  <circle cx="179" cy="90" r="13" fill="#5E35B1" stroke="#37474F" stroke-width="3"/>
+  <circle cx="201" cy="90" r="13" fill="#D81B60" stroke="#37474F" stroke-width="3"/>
+  <!-- connector arm to side screen -->
+  <rect x="206" y="138" width="14" height="18" fill="#37474F"/>
+  <!-- side control panel / screen -->
+  <rect x="212" y="104" width="38" height="72" rx="10" fill="#EDE6D8" stroke="#37474F" stroke-width="5"/>
+  <rect x="221" y="116" width="20" height="30" rx="4" fill="#263238"/>
+  <rect x="225" y="120" width="12" height="9" rx="2" fill="#26C6DA"/>
 </svg>
