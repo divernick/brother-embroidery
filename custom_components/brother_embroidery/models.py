@@ -94,12 +94,23 @@ class BrotherEmbroideryData:
         return max(round(total_time - elapsed), 0)
 
     @property
-    def hoop_width(self) -> int | None:
-        return (self.status.get("hoop") or {}).get("width")
+    def hoop_width(self) -> float | None:
+        """Hoop width in inches.
+
+        The machine reports hoop/frame dimensions in tenths of a millimeter, not whole
+        millimeters - confirmed by cross-checking /info.features.embwidth/embheight (3600/2000
+        for Phoebe) against the PR1055X's published max embroidery field of 14.17in x 7.87in
+        (360mm x 200mm): 3600/254 = 14.17, 2000/254 = 7.87. Converting raw/254 goes straight
+        from tenths-of-a-millimeter to inches (254 = 10 * 25.4mm-per-inch).
+        """
+        raw = (self.status.get("hoop") or {}).get("width")
+        return round(raw / 254, 2) if raw is not None else None
 
     @property
-    def hoop_height(self) -> int | None:
-        return (self.status.get("hoop") or {}).get("height")
+    def hoop_height(self) -> float | None:
+        """Hoop height in inches. See hoop_width for the unit conversion."""
+        raw = (self.status.get("hoop") or {}).get("height")
+        return round(raw / 254, 2) if raw is not None else None
 
     @property
     def storage_free(self) -> int | None:

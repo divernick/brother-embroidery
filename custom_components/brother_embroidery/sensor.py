@@ -81,13 +81,15 @@ SENSOR_DESCRIPTIONS: tuple[BrotherEmbroiderySensorEntityDescription, ...] = (
     BrotherEmbroiderySensorEntityDescription(
         key="hoop_width",
         translation_key="hoop_width",
-        native_unit_of_measurement="mm",
+        native_unit_of_measurement="in",
+        state_class=SensorStateClass.MEASUREMENT,
         value_fn=lambda data: data.hoop_width,
     ),
     BrotherEmbroiderySensorEntityDescription(
         key="hoop_height",
         translation_key="hoop_height",
-        native_unit_of_measurement="mm",
+        native_unit_of_measurement="in",
+        state_class=SensorStateClass.MEASUREMENT,
         value_fn=lambda data: data.hoop_height,
     ),
     BrotherEmbroiderySensorEntityDescription(

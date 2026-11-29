@@ -48,9 +48,15 @@ def test_running_is_false_with_no_design_loaded(info_fixture):
 
 def test_hoop_and_storage_from_status(info_fixture, status_fixture):
     data = BrotherEmbroideryData(info=info_fixture, status=status_fixture)
-    assert data.hoop_width == 3600
-    assert data.hoop_height == 600
+    assert data.hoop_width == 14.17
+    assert data.hoop_height == 2.36
     assert data.storage_free == 198508544
+
+
+def test_hoop_dimensions_none_when_no_hoop_reported(info_fixture):
+    data = BrotherEmbroideryData(info=info_fixture, status={})
+    assert data.hoop_width is None
+    assert data.hoop_height is None
 
 
 def test_status_text_known_code():

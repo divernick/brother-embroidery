@@ -77,6 +77,14 @@ possibly a live feed. Not explored or used by this integration yet.
   "status": 13 }
 ```
 
+**`hoop.width`/`hoop.height` (and `/info.features.embwidth`/`embheight`) are in tenths of a
+millimeter, not whole millimeters** (found 2026-11-29) - confirmed by cross-checking
+`/info.features.embwidth`/`embheight` (3600/2000 for Phoebe) against the PR1055X's published
+max embroidery field of 14.17in x 7.87in (360mm x 200mm): `3600/254 = 14.17`,
+`2000/254 = 7.87` (254 = 10 * 25.4mm-per-inch). The integration's `hoop_width`/`hoop_height`
+sensors convert raw/254 straight to inches rather than exposing the raw deci-millimeter number
+as if it were millimeters (the original, wrong behavior through v0.2.0).
+
 Two values seen in this state so far: `30` while a job captured this API, and
 **`13` while the machine is powered on with no design loaded** (found 2026-11-28,
 see the `/embstatus` 503 behavior below) - labeled `"connected"` in

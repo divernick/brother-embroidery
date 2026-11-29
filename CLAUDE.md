@@ -193,6 +193,26 @@ GitLab project id 16 (`divernick/brother-embroidery`, https://gitlab.longofam.ne
     generally do, per the Python-import discussion elsewhere in this file) -
     Nick's next update+restart will confirm.
 
+48. **Hoop width/height were off by 10x - machine reports tenths of a millimeter,
+    not whole millimeters (2026-11-29, v0.2.1).** Found while fixing Nick's Sewing
+    Studio dashboard to show hoop dimensions in inches: naively converting the raw
+    `mm`-labeled sensor value to inches gave an absurd ~117in-wide hoop for Evie.
+    Cross-checked `/info.features.embwidth`/`embheight` (3600/2000 for Phoebe)
+    against the PR1055X's real published max embroidery field, 14.17in x 7.87in
+    (360mm x 200mm) - `3600/254 = 14.17`, `2000/254 = 7.87` (254 = 10 *
+    25.4mm-per-inch) - confirming the raw numbers are deci-millimeters everywhere
+    in this API (`/status.hoop.width`/`height` too, same device/firmware family).
+    Fixed `models.py`'s `hoop_width`/`hoop_height` properties to convert raw/254
+    straight to inches, and changed `sensor.py`'s `native_unit_of_measurement`
+    from `"mm"` to `"in"` for both (deliberately no `device_class: distance` - that
+    would make HA auto-convert using the instance's unit system, which for
+    imperial picks miles for a `distance` device class, not inches). Tests updated
+    (`test_hoop_and_storage_from_status` now expects 14.17/2.36 instead of
+    3600/600); `docs/api-reference.md` documents the conversion. Not yet confirmed
+    against the second machine's actual physical hoop with a tape measure - only
+    cross-checked against Brother's spec sheet and internal consistency between
+    `/info` and `/status`.
+
 ## Open items
 
 1. ~~Install this on Nick's HAOS instance... confirm entities populate correctly.~~
