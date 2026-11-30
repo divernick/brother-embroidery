@@ -26,8 +26,9 @@ class BrotherEmbroideryRunningSensor(
 
     This is the entity to build a "machine stopped" automation on - it goes off
     whenever the stitch count stops advancing before the job is complete, for any
-    reason (thread break, bobbin-out, a manual color-change pause, etc.), since the
-    exact Brother status code for any of those isn't known yet.
+    reason (thread break, bobbin-out, a manual color-change pause, etc.), regardless
+    of which specific status code caused it. See STATUS_CODES in const.py for the
+    full code-to-text table if you want to react to a specific reason instead.
     """
 
     _attr_has_entity_name = True
