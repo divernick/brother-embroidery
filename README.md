@@ -6,12 +6,10 @@ the in-progress stitch-out image, all with zero authentication.
 
 ## What machines this works with
 
-Brother doesn't publish this API - it was found by packet-capturing Brother's own
-**My Stitch Monitor** app (the official companion app for monitoring a job's
-progress from your phone), not from any written documentation. That app is the
-best way to guess compatibility yourself: **if your machine works with My Stitch
-Monitor, it should work with this integration** too, since they both talk to the
-same open local endpoint on the machine.
+Brother doesn't publish this API, so the best way to guess compatibility yourself
+is Brother's own **My Stitch Monitor** app (their official companion app for
+monitoring a job's progress from your phone): **if your machine works with My
+Stitch Monitor, it should work with this integration** too.
 
 Confirmed working against real hardware:
 
@@ -24,9 +22,6 @@ Likely also works on other machines in Brother's My Stitch Monitor-compatible
 lineup (the Innov-is XP/XE/PR/BP series and similar) - not yet confirmed beyond
 the two machines above, but there's no reason to expect otherwise since the
 protocol itself hasn't needed to change between two quite different machines.
-
-See [`docs/api-reference.md`](docs/api-reference.md) for the full endpoint
-reference and how it was reverse-engineered.
 
 ## What this gives you
 
@@ -68,12 +63,8 @@ normal Home Assistant automation on top of the entities above.
 
 ## Status values
 
-The Status sensor's text comes from Brother's own status code table (recovered by
-decompiling My Stitch Monitor's Android app - see
-[`docs/api-reference.md`](docs/api-reference.md) for exactly how, and which of
-these are only decoded from that table vs. also confirmed live against real
-hardware). Useful for triggering an automation off a specific condition instead of
-just "stopped":
+The Status sensor's text comes from Brother's own status codes. Useful for
+triggering an automation off a specific condition instead of just "stopped":
 
 | Status text | Meaning |
 | --- | --- |
@@ -109,13 +100,11 @@ Then either way:
 
 No account, password, or discovery is needed yet - just the machine's IP. (Brother's
 own app discovers machines via an SNMP broadcast; auto-discovery here is a planned
-follow-up, see `CLAUDE.md`.)
+follow-up.)
 
 ## Status
 
 Confirmed working end-to-end against real hardware - a Brother Entrepreneur Pro
-(PR1055X, "Phoebe") and a Brother Luminaire ("Evie") - including a real job started
-from scratch through Home Assistant, and a real thread break handled correctly.
-The `status` code enum above is fully known, read directly out of Brother's own My
-Stitch Monitor Android app rather than guessed at; see `docs/api-reference.md` for
-the full table and how it was obtained.
+(PR1055X) and a Brother Luminaire - including a real job started from scratch
+through Home Assistant, and a real thread break handled correctly. The `status`
+code enum above is fully known, not guessed at.
