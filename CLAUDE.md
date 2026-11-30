@@ -231,8 +231,14 @@ GitLab project id 16 (`divernick/brother-embroidery`, https://gitlab.longofam.ne
    working for real.
 5. `pytest-homeassistant-custom-component`-based tests for config_flow.py/
    coordinator.py, if/when this gets closer to a real HACS submission.
-6. Not released yet (Nick, 2026-11-28): don't cut a GitHub Release until he says so.
-   Once releasing starts, tag one (bump `manifest.json`'s `version`, `git tag`, `gh
-   release create`) for each real fix - the Marketplace appears to
-   key update detection off Releases rather than bare commits to `main`, which is
-   likely why it missed one update during today's back-and-forth.
+6. ~~Not released yet~~ First formal release cut 2026-11-29 (Nick: "produce a
+   formal release"), after Nick asked to share the repo and the README was cleaned
+   up for public consumption (compatibility claim and full entity/status-code
+   tables kept, the packet-capture/decompile backstory and docs/CLAUDE.md pointers
+   removed - readers need to know it works, not how that was found). Released via
+   `gh release create v0.2.1` targeting `main` directly (bypasses the GitLab
+   push-mirror's known tag-sync gap, see repo item/README git history) -
+   https://github.com/divernick/brother-embroidery/releases/tag/v0.2.1. Tag the
+   next real fix the same way (bump `manifest.json`'s `version`, `gh release
+   create`) - Marketplace appears to key update detection off Releases rather than
+   bare commits to `main`.
